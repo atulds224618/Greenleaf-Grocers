@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard | GreenLeaf Grocers</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        {% include 'sidebar.html' %}
+
+        <!-- Main content -->
+        <main class="main-content">
+
+            <!-- Top navigation -->
+            <header class="topbar">
+
+                <div class="topbar-heading">
+
+                    <div>
+                        <a href="{{ url_for('dashboard') }}"
+                           class="page-title-link">
+                            <h1>Dashboard</h1>
+                        </a>
+
+                        <p class="page-subtitle">
+                            <span class="subtitle-dot"></span>
+                            Welcome back! Here's your store overview.
+                        </p>
+                    </div>
+
+                </div>
+
+                <div class="topbar-user">
+                    <div class="user-avatar">A</div>
+
+                    <div>
+                        <strong>Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+                </div>
+
+            </header>
+
+            <!-- Summary cards / KPIs -->
+            <section class="summary-grid">
+
+                <div class="summary-card">
+                    <p>Total Revenue</p>
+                    <h2>₹48,250</h2>
+                    <span class="card-note">This month</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Average Bill Value</p>
+                    <h2>₹148</h2>
+                    <span class="card-note">Revenue per bill</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Stock Turnover</p>
+                    <h2>—</h2>
+                    <span class="card-note">How fast inventory sells</span>
+                </div>
+
+                <div class="summary-card warning-card">
+                    <p>Low-Stock Items Count</p>
+                    <h2>8</h2>
+                    <span class="card-note">Need restocking</span>
+                </div>
+
+                <div class="summary-card">
+                    <p>Top Category Share</p>
+                    <h2>—%</h2>
+                    <span class="card-note">Best-selling category</span>
+                </div>
+
+            </section>
+
+            <!-- Dashboard sections -->
+            <section class="dashboard-grid">
+
+                <!-- Sales chart -->
+                <div class="panel sales-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Sales Overview</h2>
+                            <p>Revenue during the last 7 days</p>
+                        </div>
+
+                        <span class="panel-tag">This week</span>
+                    </div>
+
+                    <div class="chart">
+
+                        <div class="chart-y-labels">
+                            <span>₹5k</span>
+                            <span>₹4k</span>
+                            <span>₹3k</span>
+                            <span>₹2k</span>
+                            <span>₹1k</span>
+                            <span>₹0</span>
+                        </div>
+
+                        <div class="chart-bars">
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 45%;"></div>
+                                <span>Mon</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 70%;"></div>
+                                <span>Tue</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 55%;"></div>
+                                <span>Wed</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 85%;"></div>
+                                <span>Thu</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 60%;"></div>
+                                <span>Fri</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 95%;"></div>
+                                <span>Sat</span>
+                            </div>
+
+                            <div class="chart-column">
+                                <div class="bar" style="height: 75%;"></div>
+                                <span>Sun</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Low stock -->
+                <div class="panel stock-panel">
+
+                    <div class="panel-heading">
+                        <div>
+                            <h2>Low Stock Items</h2>
+                            <p>Products that need attention</p>
+                        </div>
+                    </div>
+
+                    <div class="stock-list">
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Milk 1L</strong>
+                                <small>Dairy</small>
+                            </div>
+                            <span class="stock-badge">4 left</span>
+                        </div>
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Brown Bread</strong>
+                                <small>Bakery</small>
+                            </div>
+                            <span class="stock-badge">3 left</span>
+                        </div>
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Cooking Oil</strong>
+                                <small>Grocery</small>
+                            </div>
+                            <span class="stock-badge">5 left</span>
+                        </div>
+
+                        <a href="#" class="text-link">
+                            View all low stock →
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Recent sales -->
+            <section class="panel recent-sales">
+
+                <div class="panel-heading">
+                    <div>
+                        <h2>Recent Sales</h2>
+                        <p>Latest transactions from your store</p>
+                    </div>
+
+                    <a href="#" class="text-link">
+                        View all sales →
+                    </a>
+                </div>
+
+                <div class="table-wrapper">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Sale ID</th>
+                                <th>Date</th>
+                                <th>Cashier</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+                                <td>#GL1024</td>
+                                <td>28 Nov 2026</td>
+                                <td>Riya</td>
+                                <td>4</td>
+                                <td>₹850</td>
+                                <td>
+                                    <span class="status-badge">
+                                        Completed
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>#GL1023</td>
+                                <td>28 Nov 2026</td>
+                                <td>Arjun</td>
+                                <td>2</td>
+                                <td>₹420</td>
+                                <td>
+                                    <span class="status-badge">
+                                        Completed
+                                    </span>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>#GL1022</td>
+                                <td>27 Nov 2026</td>
+                                <td>Riya</td>
+                                <td>6</td>
+                                <td>₹1,260</td>
+                                <td>
+                                    <span class="status-badge">
+                                        Completed
+                                    </span>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

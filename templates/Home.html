@@ -1,0 +1,800 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>GreenLeaf | Smarter Store Management</title>
+
+    <meta name="description"
+          content="Manage your grocery store smarter with GreenLeaf. Simplify inventory, billing, sales tracking and business analytics in one place.">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Home.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- =========================================
+         1. NAVIGATION BAR
+    ========================================== -->
+
+    <header class="navbar">
+        <div class="nav-container">
+
+            <a href="#home" class="nav-brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span>GreenLeaf</span>
+            </a>
+
+            <nav class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About</a>
+            </nav>
+
+            <div class="nav-actions">
+                <a href="/login" class="nav-login">Login</a>
+                <a href="/register" class="nav-register">
+                    Get Started <span>→</span>
+                </a>
+            </div>
+
+            <button class="menu-toggle" id="menuToggle"
+                    aria-label="Open navigation menu"
+                    aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+        </div>
+    </header>
+
+
+    <main>
+
+        <!-- =========================================
+             2. HERO SECTION
+        ========================================== -->
+
+        <section class="hero-section" id="home">
+
+            <div class="hero-container">
+
+                <div class="hero-content">
+
+                    <div class="hero-tag">
+                        <span class="tag-dot"></span>
+                        SMARTER STORE MANAGEMENT
+                    </div>
+
+                    <h1>
+                        Run your store.
+                        <span>Grow your business.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Take control of your grocery business with one
+                        intelligent platform. Manage inventory, simplify
+                        billing and understand your store's performance
+                        without the daily chaos.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="/register" class="primary-button">
+                            Start Your Journey <span>→</span>
+                        </a>
+
+                        <a href="#features" class="secondary-button">
+                            Explore Features
+                        </a>
+                    </div>
+
+                    <div class="hero-trust">
+                        <div class="trust-icon">✓</div>
+                        <p>Everything your store needs, in one place.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- Dashboard Preview -->
+
+                <div class="hero-preview">
+
+                    <div class="preview-glow"></div>
+
+                    <div class="dashboard-preview-card">
+
+                        <div class="preview-header">
+
+                            <div class="preview-brand">
+                                <div class="preview-logo">
+                                    <i class="fa-solid fa-leaf"></i>
+                                </div>
+
+                                <div>
+                                    <h3>GreenLeaf</h3>
+                                    <p>Store Dashboard</p>
+                                </div>
+                            </div>
+
+                            <span class="demo-label">
+                                DEMO PREVIEW
+                            </span>
+
+                        </div>
+
+
+                        <div class="preview-welcome">
+                            <div>
+                                <p class="preview-date">YOUR STORE AT A GLANCE</p>
+                                <h3>Welcome back!</h3>
+                            </div>
+
+                            <div class="preview-avatar">G</div>
+                        </div>
+
+
+                        <!-- Dashboard Statistics -->
+
+                        <div class="preview-stats">
+
+                            <div class="stat-card">
+                                <div class="stat-top">
+                                    <span class="stat-icon revenue-icon">₹</span>
+                                    <span class="stat-trend">↗ 12%</span>
+                                </div>
+
+                                <p>Total Revenue</p>
+                                <h3>₹48,250</h3>
+                            </div>
+
+
+                            <div class="stat-card">
+                                <div class="stat-top">
+                                    <span class="stat-icon product-icon">▦</span>
+                                    <span class="stat-neutral">Products</span>
+                                </div>
+
+                                <p>Total Products</p>
+                                <h3>248</h3>
+                            </div>
+
+
+                            <div class="stat-card">
+                                <div class="stat-top">
+                                    <span class="stat-icon sales-icon">↗</span>
+                                    <span class="stat-trend">↗ 8%</span>
+                                </div>
+
+                                <p>Total Sales</p>
+                                <h3>186</h3>
+                            </div>
+
+
+                            <div class="stat-card">
+                                <div class="stat-top">
+                                    <span class="stat-icon stock-icon">!</span>
+                                    <span class="stat-warning">Attention</span>
+                                </div>
+
+                                <p>Low Stock Items</p>
+                                <h3>08</h3>
+                            </div>
+
+                        </div>
+
+
+                        <!-- Mini Sales Chart -->
+
+                        <div class="preview-chart-card">
+
+                            <div class="chart-heading">
+                                <div>
+                                    <h4>Sales Overview</h4>
+                                    <p>Your weekly store performance</p>
+                                </div>
+
+                                <span class="chart-period">This Week⌄</span>
+                            </div>
+
+
+                            <div class="mini-chart">
+
+                                <div class="chart-y-labels">
+                                    <span>₹5k</span>
+                                    <span>₹3k</span>
+                                    <span>₹1k</span>
+                                    <span>₹0</span>
+                                </div>
+
+                                <div class="chart-bars">
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 42%;"></div>
+                                        <span>Mon</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 65%;"></div>
+                                        <span>Tue</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 52%;"></div>
+                                        <span>Wed</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 82%;"></div>
+                                        <span>Thu</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 62%;"></div>
+                                        <span>Fri</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar active-bar" style="height: 95%;"></div>
+                                        <span>Sat</span>
+                                    </div>
+
+                                    <div class="chart-bar-group">
+                                        <div class="chart-bar" style="height: 72%;"></div>
+                                        <span>Sun</span>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="preview-footer">
+                            <span class="online-dot"></span>
+                            A smarter way to manage your store
+                        </div>
+
+                    </div>
+
+
+                    <div class="floating-note">
+                        <span class="floating-note-icon">✓</span>
+                        <div>
+                            <strong>Stay in control</strong>
+                            <p>Track your store with ease</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             3. FEATURES SECTION
+        ========================================== -->
+
+        <section class="features-section section-padding" id="features">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <div class="section-tag">WHAT WE OFFER</div>
+
+                    <h2>
+                        Everything your store needs.
+                        <span>Nothing it doesn't.</span>
+                    </h2>
+
+                    <p>
+                        From managing products to understanding your sales,
+                        GreenLeaf brings your everyday store operations
+                        together in one simple workspace.
+                    </p>
+
+                </div>
+
+
+                <div class="features-grid">
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon inventory-icon">
+                            <span>▦</span>
+                        </div>
+
+                        <h3>Smart Inventory</h3>
+
+                        <p>
+                            Keep every product organised. Monitor stock
+                            levels, manage product details and stay ahead
+                            of low-stock situations.
+                        </p>
+
+                        <a href="/register" class="feature-link">
+                            Explore more →
+                        </a>
+
+                    </div>
+
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon billing-icon">
+                            <span>₹</span>
+                        </div>
+
+                        <h3>Simple Billing</h3>
+
+                        <p>
+                            Create bills, manage customer purchases and
+                            calculate totals with a smooth and
+                            straightforward billing experience.
+                        </p>
+
+                        <a href="/register" class="feature-link">
+                            Explore more →
+                        </a>
+
+                    </div>
+
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon analytics-icon">
+                            <span>↗</span>
+                        </div>
+
+                        <h3>Business Analytics</h3>
+
+                        <p>
+                            Understand your revenue, track sales trends
+                            and discover which products contribute
+                            most to your business.
+                        </p>
+
+                        <a href="/register" class="feature-link">
+                            Explore more →
+                        </a>
+
+                    </div>
+
+
+
+                    <div class="feature-card">
+
+                        <div class="feature-icon alerts-icon">
+                            <span>!</span>
+                        </div>
+
+                        <h3>Stock Alerts</h3>
+
+                        <p>
+                            Identify products that need attention.
+                            Stay informed about low stock levels
+                            and upcoming expiry dates.
+                        </p>
+
+                        <a href="/register" class="feature-link">
+                            Explore more →
+                        </a>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             4. HOW IT WORKS SECTION
+        ========================================== -->
+
+        <section class="how-section section-padding" id="how-it-works">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <div class="section-tag">GETTING STARTED</div>
+
+                    <h2>
+                        Your store. Your control.
+                        <span>Three simple steps.</span>
+                    </h2>
+
+                    <p>
+                        Getting started with GreenLeaf is simple.
+                        Set up your store and bring your daily operations
+                        into one organised place.
+                    </p>
+
+                </div>
+
+
+                <div class="steps-grid">
+
+
+                    <div class="step-card">
+
+                        <div class="step-number">01</div>
+
+                        <div class="step-icon">👤</div>
+
+                        <h3>Create Your Account</h3>
+
+                        <p>
+                            Register yourself and add your store details
+                            to create your own GreenLeaf workspace.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="step-connector">→</div>
+
+
+
+                    <div class="step-card">
+
+                        <div class="step-number">02</div>
+
+                        <div class="step-icon">📦</div>
+
+                        <h3>Set Up Your Store</h3>
+
+                        <p>
+                            Add your products, organise inventory
+                            and prepare your store for daily operations.
+                        </p>
+
+                    </div>
+
+
+
+                    <div class="step-connector">→</div>
+
+
+
+                    <div class="step-card">
+
+                        <div class="step-number">03</div>
+
+                        <div class="step-icon">📈</div>
+
+                        <h3>Manage & Grow</h3>
+
+                        <p>
+                            Handle billing, monitor stock and use
+                            business insights to make better decisions.
+                        </p>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             5. WHY GREENLEAF SECTION
+        ========================================== -->
+
+        <section class="about-section section-padding" id="about">
+
+            <div class="section-container about-container">
+
+                <div class="about-content">
+
+                    <div class="section-tag">WHY GREENLEAF?</div>
+
+                    <h2>
+                        Less time managing.
+                        <span>More time growing.</span>
+                    </h2>
+
+                    <p class="about-description">
+                        Running a store involves hundreds of small
+                        responsibilities every day. GreenLeaf brings
+                        important operations into one place so store
+                        owners can spend less time dealing with scattered
+                        records and more time focusing on their business.
+                    </p>
+
+
+                    <div class="benefit-list">
+
+                        <div class="benefit-item">
+                            <span class="benefit-check">✓</span>
+                            <div>
+                                <h4>Stay organised</h4>
+                                <p>Keep products, sales and store information together.</p>
+                            </div>
+                        </div>
+
+
+                        <div class="benefit-item">
+                            <span class="benefit-check">✓</span>
+                            <div>
+                                <h4>Make informed decisions</h4>
+                                <p>Understand your store's performance through reports.</p>
+                            </div>
+                        </div>
+
+
+                        <div class="benefit-item">
+                            <span class="benefit-check">✓</span>
+                            <div>
+                                <h4>Save everyday effort</h4>
+                                <p>Simplify repetitive inventory and billing activities.</p>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="about-visual">
+
+                    <div class="about-decoration decoration-one"></div>
+                    <div class="about-decoration decoration-two"></div>
+
+                    <div class="about-main-card">
+
+                        <div class="about-card-top">
+                            <span class="about-leaf">
+                                <i class="fa-solid fa-leaf"></i>
+                            </span>
+                            <span>GREENLEAF WORKSPACE</span>
+                        </div>
+
+                        <h3>A clearer view of your business.</h3>
+
+                        <p>
+                            Your everyday store operations,
+                            brought together.
+                        </p>
+
+
+                        <div class="about-feature-row">
+                            <span class="about-feature-icon">▦</span>
+                            <div>
+                                <strong>Inventory</strong>
+                                <small>Products and stock</small>
+                            </div>
+                            <span class="about-feature-arrow">↗</span>
+                        </div>
+
+
+                        <div class="about-feature-row">
+                            <span class="about-feature-icon">₹</span>
+                            <div>
+                                <strong>Billing</strong>
+                                <small>Sales and transactions</small>
+                            </div>
+                            <span class="about-feature-arrow">↗</span>
+                        </div>
+
+
+                        <div class="about-feature-row">
+                            <span class="about-feature-icon">⌁</span>
+                            <div>
+                                <strong>Analytics</strong>
+                                <small>Reports and insights</small>
+                            </div>
+                            <span class="about-feature-arrow">↗</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =========================================
+             6. FINAL CALL TO ACTION
+        ========================================== -->
+
+        <section class="cta-section">
+
+            <div class="cta-container">
+
+                <div class="cta-decoration cta-decoration-one"></div>
+                <div class="cta-decoration cta-decoration-two"></div>
+
+                <div class="cta-content">
+
+                    <div class="cta-tag">
+                        <span><i class="fa-solid fa-leaf"></i></span>
+                        YOUR NEXT CHAPTER STARTS HERE
+                    </div>
+
+                    <h2>
+                        Ready to manage your store
+                        <span>the smarter way?</span>
+                    </h2>
+
+                    <p>
+                        Bring your store operations together with GreenLeaf.
+                        Create your account and take the first step
+                        towards a more organised business.
+                    </p>
+
+                    <a href="/register" class="cta-button">
+                        Create Your Free Account <span>→</span>
+                    </a>
+
+                    <small>Already have an account? <a href="/login">Login here</a></small>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =========================================
+         7. FOOTER
+    ========================================== -->
+
+    <footer class="footer">
+
+        <div class="section-container">
+
+            <div class="footer-main">
+
+
+                <div class="footer-brand-column">
+
+                    <a href="#home" class="footer-brand">
+                        <div class="brand-icon">
+                            <i class="fa-solid fa-leaf"></i>
+                        </div>
+                        <span>GreenLeaf</span>
+                    </a>
+
+                    <p>
+                        A smarter way to manage everyday store operations.
+                        Bringing inventory, billing and business insights
+                        together in one place.
+                    </p>
+
+                </div>
+
+
+
+                <div class="footer-links-column">
+
+                    <h4>Explore</h4>
+
+                    <a href="#home">Home</a>
+                    <a href="#features">Features</a>
+                    <a href="#how-it-works">How It Works</a>
+                    <a href="#about">About Us</a>
+
+                </div>
+
+
+
+                <div class="footer-links-column">
+
+                    <h4>Your Account</h4>
+
+                    <a href="/login">Login</a>
+                    <a href="/register">Create Account</a>
+
+                </div>
+
+
+
+                <div class="footer-links-column">
+
+                    <h4>Get Started</h4>
+
+                    <p>Ready to bring your store operations together?</p>
+
+                    <a href="/register" class="footer-cta-link">
+                        Join GreenLeaf →
+                    </a>
+
+                </div>
+
+
+            </div>
+
+
+            <div class="footer-bottom">
+
+                <p>© 2026 GreenLeaf Grocers. All rights reserved.</p>
+
+                <a href="#home" class="back-to-top">
+                    Back to top ↑
+                </a>
+
+            </div>
+
+        </div>
+
+    </footer>
+
+
+
+    <!-- =========================================
+         MOBILE NAVIGATION SCRIPT
+    ========================================== -->
+
+    <script>
+
+        const menuToggle = document.getElementById("menuToggle");
+        const navLinks = document.querySelector(".nav-links");
+
+        menuToggle.addEventListener("click", function () {
+
+            navLinks.classList.toggle("nav-open");
+
+            const isOpen = navLinks.classList.contains("nav-open");
+
+            menuToggle.classList.toggle("menu-active", isOpen);
+
+            menuToggle.setAttribute("aria-expanded", isOpen);
+
+        });
+
+
+        // Close mobile menu after clicking a navigation link
+
+        document.querySelectorAll(".nav-links a").forEach(function (link) {
+
+            link.addEventListener("click", function () {
+
+                navLinks.classList.remove("nav-open");
+                menuToggle.classList.remove("menu-active");
+                menuToggle.setAttribute("aria-expanded", "false");
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

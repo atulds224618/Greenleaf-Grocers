@@ -1,0 +1,970 @@
+
+/* =========================================
+   GREENLEAF GROCERS
+   REGISTRATION PAGE STYLES
+========================================= */
+
+
+/* =========================================
+   1. GLOBAL VARIABLES
+========================================= */
+
+:root {
+    --primary: #087f5b;
+    --primary-dark: #056044;
+    --primary-light: #e8f5ef;
+
+    --emerald: #064e3b;
+    --emerald-deep: #033b2d;
+
+    --mint: #b7e4cc;
+
+    --background: #f7faf8;
+    --white: #ffffff;
+
+    --text-dark: #172b24;
+    --text-medium: #52665d;
+    --text-light: #84938b;
+
+    --border: #e3ebe6;
+    --input-bg: #fbfdfb;
+
+    --shadow:
+        0 20px 60px rgba(19, 61, 43, 0.08);
+}
+
+
+/* =========================================
+   2. RESET & GLOBAL STYLES
+========================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--background);
+    color: var(--text-dark);
+    min-height: 100vh;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    text-decoration: none;
+}
+
+
+/* =========================================
+   3. MAIN LAYOUT
+========================================= */
+
+.register-layout {
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    min-height: 100vh;
+    width: 100%;
+}
+
+
+/* =========================================
+   4. LEFT BRAND PANEL
+========================================= */
+
+.register-brand-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+
+    padding: 45px 55px;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            rgba(42, 153, 105, 0.32),
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 90% 80%,
+            rgba(25, 120, 81, 0.25),
+            transparent 35%
+        ),
+        linear-gradient(
+            145deg,
+            #073e30,
+            #064e3b 55%,
+            #033b2d
+        );
+
+    color: var(--white);
+}
+
+
+/* Decorative circles */
+
+.register-brand-panel::before {
+    content: "";
+    position: absolute;
+
+    width: 420px;
+    height: 420px;
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+
+    top: 25%;
+    right: -230px;
+}
+
+.register-brand-panel::after {
+    content: "";
+    position: absolute;
+
+    width: 300px;
+    height: 300px;
+
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 50%;
+
+    bottom: -150px;
+    left: -120px;
+}
+
+
+/* Brand logo */
+
+.register-brand {
+    position: relative;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
+
+    width: fit-content;
+
+    color: var(--white);
+
+    font-family: 'Manrope', sans-serif;
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+}
+
+.register-brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 43px;
+    height: 43px;
+
+    border-radius: 13px;
+
+    background: rgba(255, 255, 255, 0.13);
+
+    font-size: 22px;
+
+    border: 1px solid rgba(255, 255, 255, 0.13);
+}
+
+/* Font Awesome logo icon */
+
+.register-brand-icon i {
+    color: var(--mint);
+    font-size: 22px;
+    line-height: 1;
+}
+
+
+/* Brand content */
+
+.brand-content {
+    position: relative;
+    z-index: 2;
+
+    max-width: 520px;
+
+    margin: 65px auto;
+}
+
+.brand-eyebrow {
+    display: inline-block;
+
+    color: #a9e5c5;
+
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+
+    margin-bottom: 23px;
+}
+
+.brand-content h1 {
+    font-family: 'Manrope', sans-serif;
+
+    font-size: clamp(38px, 4vw, 57px);
+    font-weight: 800;
+
+    line-height: 1.16;
+    letter-spacing: -2.5px;
+
+    margin-bottom: 23px;
+}
+
+.brand-content h1 span {
+    display: block;
+    color: #9de0b8;
+}
+
+.brand-content > p {
+    color: rgba(255, 255, 255, 0.75);
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    max-width: 420px;
+
+    margin-bottom: 42px;
+}
+
+
+/* =========================================
+   5. BRAND BENEFITS
+========================================= */
+
+.brand-benefits {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.brand-benefit {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.benefit-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 31px;
+    height: 31px;
+
+    border-radius: 50%;
+
+    background: rgba(157, 224, 184, 0.15);
+
+    color: #a8e9c1;
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.brand-benefit strong {
+    display: block;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    margin-bottom: 5px;
+}
+
+.brand-benefit p {
+    color: rgba(255, 255, 255, 0.63);
+
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* Brand footer */
+
+.brand-footer {
+    position: relative;
+    z-index: 2;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 12px;
+}
+
+.footer-status-dot {
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+
+    background: #80dfa7;
+
+    box-shadow: 0 0 12px rgba(128, 223, 167, 0.65);
+}
+
+
+/* =========================================
+   6. RIGHT FORM PANEL
+========================================= */
+
+.register-form-panel {
+    display: flex;
+    justify-content: center;
+
+    padding: 38px 45px;
+
+    background: var(--background);
+}
+
+.register-form-container {
+    width: 100%;
+    max-width: 620px;
+}
+
+
+/* Top navigation */
+
+.form-top {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+
+    margin-bottom: 48px;
+}
+
+.form-top p {
+    color: var(--text-medium);
+    font-size: 13px;
+}
+
+.form-top a:not(.mobile-brand) {
+    color: var(--primary);
+    font-weight: 700;
+
+    margin-left: 5px;
+}
+
+.form-top a:not(.mobile-brand):hover {
+    color: var(--primary-dark);
+    text-decoration: underline;
+}
+
+.mobile-brand {
+    display: none;
+}
+
+
+/* =========================================
+   7. FORM HEADING
+========================================= */
+
+.form-heading {
+    margin-bottom: 32px;
+}
+
+.form-eyebrow {
+    display: inline-block;
+
+    color: var(--primary);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+
+    margin-bottom: 12px;
+}
+
+.form-heading h2 {
+    font-family: 'Manrope', sans-serif;
+
+    color: var(--text-dark);
+
+    font-size: 31px;
+    font-weight: 800;
+
+    letter-spacing: -1.2px;
+
+    margin-bottom: 9px;
+}
+
+.form-heading > p {
+    color: var(--text-medium);
+
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+
+/* =========================================
+   8. FORM SECTION HEADINGS
+========================================= */
+
+.register-form {
+    width: 100%;
+}
+
+.form-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding-bottom: 17px;
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.section-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: 39px;
+    height: 39px;
+
+    border-radius: 12px;
+
+    background: var(--primary-light);
+
+    font-size: 18px;
+}
+
+.form-section-heading h3 {
+    color: var(--text-dark);
+
+    font-size: 14px;
+    font-weight: 800;
+
+    margin-bottom: 3px;
+}
+
+.form-section-heading p {
+    color: var(--text-light);
+
+    font-size: 11px;
+}
+
+.owner-heading {
+    margin-top: 33px;
+}
+
+
+/* =========================================
+   9. FORM GROUPS & INPUTS
+========================================= */
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    margin-bottom: 19px;
+}
+
+.form-group label {
+    color: #30473d;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    height: 47px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    outline: none;
+
+    background: var(--white);
+
+    color: var(--text-dark);
+
+    font-size: 12px;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.form-group input::placeholder {
+    color: #a5b1aa;
+}
+
+.form-group select {
+    color: var(--text-medium);
+    cursor: pointer;
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: #b5d5c3;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    border-color: var(--primary);
+
+    background: var(--white);
+
+    box-shadow:
+        0 0 0 3px rgba(8, 127, 91, 0.09);
+}
+
+
+/* Two-column form rows */
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.form-row .form-group {
+    min-width: 0;
+}
+
+
+/* =========================================
+   10. PASSWORD INPUTS
+========================================= */
+
+.password-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 13px;
+
+    border: none;
+    background: transparent;
+
+    color: var(--primary);
+
+    font-size: 11px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.password-toggle:hover {
+    color: var(--primary-dark);
+}
+
+.input-hint {
+    color: var(--text-light);
+    font-size: 10px;
+}
+
+
+/* =========================================
+   11. TERMS AND CONDITIONS
+========================================= */
+
+.terms-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin-top: 9px;
+    margin-bottom: 22px;
+}
+
+.terms-row input {
+    width: 15px;
+    height: 15px;
+
+    margin-top: 2px;
+
+    flex-shrink: 0;
+
+    accent-color: var(--primary);
+
+    cursor: pointer;
+}
+
+.terms-row label {
+    color: var(--text-medium);
+
+    font-size: 11px;
+    line-height: 1.7;
+
+    cursor: pointer;
+}
+
+.terms-link {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.terms-link:hover {
+    text-decoration: underline;
+}
+
+
+/* =========================================
+   12. CREATE ACCOUNT BUTTON
+========================================= */
+
+.create-account-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    width: 100%;
+    height: 51px;
+
+    border: none;
+    border-radius: 10px;
+
+    background:
+        linear-gradient(
+            120deg,
+            #087f5b,
+            #056b4b
+        );
+
+    color: var(--white);
+
+    font-size: 13px;
+    font-weight: 800;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 8px 20px rgba(8, 127, 91, 0.18);
+
+    transition:
+        transform 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.create-account-button:hover {
+    transform: translateY(-2px);
+
+    background:
+        linear-gradient(
+            120deg,
+            #07966a,
+            #056b4b
+        );
+
+    box-shadow:
+        0 12px 25px rgba(8, 127, 91, 0.25);
+}
+
+.create-account-button:active {
+    transform: translateY(0);
+}
+
+.button-arrow {
+    font-size: 18px;
+
+    transition: transform 0.25s ease;
+}
+
+.create-account-button:hover .button-arrow {
+    transform: translateX(4px);
+}
+
+
+/* =========================================
+   13. FORM BOTTOM TEXT & FOOTER
+========================================= */
+
+.form-bottom-text {
+    color: var(--text-light);
+
+    font-size: 11px;
+    text-align: center;
+
+    margin-top: 17px;
+}
+
+.register-footer {
+    color: #a0aaa4;
+
+    font-size: 10px;
+    text-align: center;
+
+    margin-top: 42px;
+    padding-bottom: 15px;
+}
+
+
+/* =========================================
+   14. RESPONSIVE DESIGN
+========================================= */
+
+
+/* Medium screens */
+
+@media (max-width: 1100px) {
+
+    .register-layout {
+        grid-template-columns: 0.8fr 1.2fr;
+    }
+
+    .register-brand-panel {
+        padding: 38px 32px;
+    }
+
+    .register-form-panel {
+        padding: 35px 30px;
+    }
+
+    .brand-content h1 {
+        font-size: 43px;
+    }
+
+}
+
+
+/* Tablet screens */
+
+@media (max-width: 850px) {
+
+    .register-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .register-brand-panel {
+        min-height: 420px;
+        padding: 35px 40px;
+    }
+
+    .brand-content {
+        max-width: 650px;
+        margin: 55px auto;
+    }
+
+    .brand-content h1 {
+        font-size: 46px;
+    }
+
+    .brand-content > p {
+        max-width: 550px;
+    }
+
+    .brand-benefits {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+    }
+
+    .brand-benefit {
+        gap: 10px;
+    }
+
+    .register-form-panel {
+        padding: 45px 35px;
+    }
+
+    .register-form-container {
+        max-width: 620px;
+    }
+
+}
+
+
+/* Mobile screens */
+
+@media (max-width: 600px) {
+
+    .register-brand-panel {
+        min-height: auto;
+        padding: 25px 23px;
+    }
+
+    .register-brand {
+        font-size: 20px;
+    }
+
+    .register-brand-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    /* Mobile logo icon size */
+
+    .register-brand-icon i {
+        font-size: 20px;
+    }
+
+    .brand-content {
+        margin: 45px 0 35px;
+    }
+
+    .brand-eyebrow {
+        font-size: 9px;
+        margin-bottom: 15px;
+    }
+
+    .brand-content h1 {
+        font-size: 36px;
+        letter-spacing: -1.5px;
+    }
+
+    .brand-content > p {
+        font-size: 13px;
+        margin-bottom: 27px;
+    }
+
+    .brand-benefits {
+        display: flex;
+        gap: 17px;
+    }
+
+    .brand-benefit strong {
+        font-size: 12px;
+    }
+
+    .brand-benefit p {
+        font-size: 10px;
+    }
+
+    .brand-footer {
+        font-size: 10px;
+    }
+
+    .register-form-panel {
+        padding: 30px 21px;
+    }
+
+    .form-top {
+        justify-content: space-between;
+        margin-bottom: 35px;
+    }
+
+    .mobile-brand {
+        display: inline-block;
+
+        color: var(--emerald);
+
+        font-family: 'Manrope', sans-serif;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .form-top p {
+        font-size: 11px;
+    }
+
+    .form-heading h2 {
+        font-size: 27px;
+    }
+
+    .form-heading > p {
+        font-size: 12px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .form-group input,
+    .form-group select {
+        height: 49px;
+    }
+
+    .register-footer {
+        margin-top: 30px;
+    }
+
+}
+
+
+/* Very small screens */
+
+@media (max-width: 380px) {
+
+    .register-brand-panel {
+        padding: 22px 18px;
+    }
+
+    .brand-content h1 {
+        font-size: 31px;
+    }
+
+    .register-form-panel {
+        padding: 27px 16px;
+    }
+
+    .form-heading h2 {
+        font-size: 24px;
+    }
+
+    .form-top p {
+        font-size: 10px;
+    }
+
+}
+
+
+/* =========================================
+   15. ACCESSIBILITY
+========================================= */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+
+}

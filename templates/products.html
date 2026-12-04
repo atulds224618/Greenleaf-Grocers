@@ -1,0 +1,1958 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Products | GreenLeaf Grocers</title>
+
+    <!-- Shared Dashboard CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Products CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/products.css') }}">
+
+    <!-- Font Awesome icons -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+    {% include 'sidebar.html' %}
+
+    <main class="main-content">
+
+    <div class="products-page">
+
+        <!-- Products Header -->
+        <header class="products-header">
+            <div>
+                <a href="{{ url_for('dashboard') }}" class="page-title-link">
+                    <h1>Products</h1>
+                </a>
+                <p>Manage your store inventory</p>
+            </div>
+
+            <button class="add-product-btn"
+                    id="openProductModal"
+                    type="button">
+                + Add Product
+            </button>
+        </header>
+
+
+        <!-- Product Summary Cards -->
+        <div class="product-summary-cards">
+
+            <div class="summary-card">
+                <div class="summary-icon total-icon">
+                    <i class="fas fa-boxes"></i>
+                </div>
+
+                <div class="summary-content">
+                    <p>Total Products</p>
+                    <h3 id="totalProducts">0</h3>
+                    <span>Active products</span>
+                </div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="summary-icon low-stock-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+
+                <div class="summary-content">
+                    <p>Low Stock</p>
+                    <h3 id="lowStockProducts">0</h3>
+                    <span>Products need restocking</span>
+                </div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="summary-icon out-of-stock-icon">
+                    <i class="fas fa-box-open"></i>
+                </div>
+
+                <div class="summary-content">
+                    <p>Out of Stock</p>
+                    <h3 id="outOfStockProducts">0</h3>
+                    <span>Products unavailable</span>
+                </div>
+            </div>
+
+
+            <div class="summary-card">
+                <div class="summary-icon value-icon">
+                    <i class="fas fa-indian-rupee-sign"></i>
+                </div>
+
+                <div class="summary-content">
+                    <p>Total Inventory Value</p>
+                    <h3 id="totalInventoryValue">—</h3>
+                    <span id="inventoryValueNote">
+                        Add purchase costs to calculate
+                    </span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Expiry Alerts -->
+        <section class="expiry-alert-section">
+
+            <div class="expiry-alert-header">
+
+                <div>
+                    <h2>
+                        <i class="fas fa-calendar-times"></i>
+                        Expiry Alerts
+                    </h2>
+
+                    <p>
+                        Monitor products nearing their expiry dates to ensure timely sales and reduce waste.
+                    </p>
+                </div>
+
+                <span id="expiryAlertCount" class="expiry-count">
+                    0 Alerts
+                </span>
+            </div>
+
+            <div id="expiryAlertList" class="expiry-alert-list">
+                <!-- Expiry alerts will be populated here using JavaScript -->
+            </div>
+        </section>
+
+        <!-- Products Content -->
+        <section class="products-content">
+
+            <!-- Search and Category Filter -->
+            <div class="product-controls">
+
+                <input
+                    type="text"
+                    id="productSearch"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+
+                <select id="categoryFilter"
+                        aria-label="Filter by category">
+
+                    <option value="">All Categories</option>
+                    <option value="Dairy">Dairy</option>
+                    <option value="Bakery">Bakery</option>
+                    <option value="Grocery">Grocery</option>
+
+                </select>
+
+                <select id="sortProducts"
+                        aria-label="Sort products">
+                    <option value="name-asc">Sort by Name (A-Z)</option>
+                    <option value="name-desc">Sort by Name (Z-A)</option>
+                    <option value="price-asc">Sort by Price (Low to High)</option>
+                    <option value="price-desc">Sort by Price (High to Low)</option>
+                    <option value="stock-asc">Sort by Stock (Low to High)</option>
+                    <option value="stock-desc">Sort by Stock (High to Low)</option>
+                </select>
+
+            </div>
+
+
+            <!-- Products Table -->
+            <div class="products-table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Expiry Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody id="productTableBody">
+
+                        <!-- Sample Product 1 -->
+                        <tr
+                            data-product-id="GL-PROD-001"
+                            data-category="Dairy"
+                            data-stock="4"
+                            data-reorder="10"
+                            data-expiry="2026-12-10"
+                        >
+                            <td>Milk 1L</td>
+                            <td>Dairy</td>
+                            <td>₹60</td>
+                            <td></td>
+                            <td>10 Dec 2026</td>
+
+                            <td>
+                                <button class="action-btn edit-btn"
+                                        type="button">
+                                    Edit
+                                </button>
+
+                                <button class="action-btn delete-btn"
+                                        type="button">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <!-- Sample Product 2 -->
+                        <tr
+                            data-product-id="GL-PROD-002"
+                            data-category="Bakery"
+                            data-stock="3"
+                            data-reorder="5"
+                            data-expiry="2026-12-05"
+                        >
+                            <td>Brown Bread</td>
+                            <td>Bakery</td>
+                            <td>₹40</td>
+                            <td></td>
+                            <td>05 Dec 2026</td>
+
+                            <td>
+                                <button class="action-btn edit-btn"
+                                        type="button">
+                                    Edit
+                                </button>
+
+                                <button class="action-btn delete-btn"
+                                        type="button">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <!-- Sample Product 3 -->
+                        <tr
+                            data-product-id="GL-PROD-003"
+                            data-category="Grocery"
+                            data-stock="25"
+                            data-reorder="10"
+                            data-expiry="2027-06-15"
+                        >
+                            <td>Cooking Oil 1L</td>
+                            <td>Grocery</td>
+                            <td>₹150</td>
+                            <td></td>
+                            <td>15 Jun 2027</td>
+
+                            <td>
+                                <button class="action-btn edit-btn"
+                                        type="button">
+                                    Edit
+                                </button>
+
+                                <button class="action-btn delete-btn"
+                                        type="button">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>
+
+
+                        <!-- Empty Search Message -->
+                        <tr id="productEmptyRow"
+                            style="display: none;">
+
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <h3>No products found</h3>
+
+                                    <p>
+                                        Try changing your search or selecting
+                                        another category.
+                                    </p>
+                                </div>
+                            </td>
+
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- Add / Edit Product Modal -->
+        <div class="modal-overlay" id="productModal">
+
+            <div class="product-modal">
+
+                <div class="modal-header">
+
+                    <div>
+                        <h2 id="productModalTitle">Add New Product</h2>
+                        <p>Create a product record for your inventory</p>
+                    </div>
+
+                    <button class="modal-close"
+                            id="closeProductModal"
+                            type="button"
+                            aria-label="Close modal">
+                        &times;
+                    </button>
+
+                </div>
+
+
+                <form id="productForm">
+
+                    <!-- Basic Information -->
+                    <div class="form-section">
+
+                        <h3>Basic Information</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="productId">
+                                    Product ID / SKU
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="productId"
+                                    value="Auto-generated"
+                                    readonly
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productName">
+                                    Product *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="productName"
+                                    placeholder="e.g. Milk 1L"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productBrand">Brand</label>
+
+                                <input
+                                    type="text"
+                                    id="productBrand"
+                                    placeholder="e.g. Amul"
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productBarcode">Barcode</label>
+
+                                <input
+                                    type="text"
+                                    id="productBarcode"
+                                    placeholder="e.g. 123456789"
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productCategory">
+                                    Category *
+                                </label>
+
+                                <select id="productCategory" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Dairy">Dairy</option>
+                                    <option value="Bakery">Bakery</option>
+                                    <option value="Grocery">Grocery</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Pricing Information -->
+                    <div class="form-section">
+
+                        <h3>Pricing Information</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="purchaseCost">
+                                    Purchase Cost (₹) *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="purchaseCost"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="sellingPrice">
+                                    Selling Price (₹) *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="sellingPrice"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productMRP">MRP (₹) *</label>
+
+                                <input
+                                    type="number"
+                                    id="productMRP"
+                                    min="0"
+                                    step="0.01"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productGST">GST / TAX (%)</label>
+
+                                <select id="productGST">
+                                    <option value="">Select GST</option>
+                                    <option value="0">0%</option>
+                                    <option value="5">5%</option>
+                                    <option value="12">12%</option>
+                                    <option value="18">18%</option>
+                                    <option value="28">28%</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Inventory Information -->
+                    <div class="form-section">
+
+                        <h3>Inventory Information</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="openingStock">
+                                    Opening Stock *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="openingStock"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productUnit">
+                                    Unit of Measure *
+                                </label>
+
+                                <select id="productUnit" required>
+                                    <option value="">Select Unit</option>
+                                    <option value="piece">Piece</option>
+                                    <option value="kg">Kilogram (kg)</option>
+                                    <option value="g">Gram (g)</option>
+                                    <option value="litre">Litre (L)</option>
+                                    <option value="ml">Milliliter (ml)</option>
+                                    <option value="dozen">Dozen</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="reorderLevel">
+                                    Reorder Level *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="reorderLevel"
+                                    min="0"
+                                    step="1"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="reorderQuantity">
+                                    Reorder Quantity *
+                                </label>
+
+                                <input
+                                    type="number"
+                                    id="reorderQuantity"
+                                    min="1"
+                                    step="1"
+                                    value="10"
+                                    required
+                                >
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productSupplier">
+                                    Preferred Supplier
+                                </label>
+
+                                <select id="productSupplier">
+                                    <option value="">Select Supplier</option>
+
+                                    <option value="Green Valley Supplier">
+                                        Green Valley Supplier
+                                    </option>
+
+                                    <option value="Fresh Farm Distributors">
+                                        Fresh Farm Distributors
+                                    </option>
+
+                                    <option value="Himachal Farms">
+                                        Himachal Farms
+                                    </option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label for="productExpiry">Expiry Date</label>
+
+                                <input type="date" id="productExpiry">
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Additional Information -->
+                    <div class="form-section">
+
+                        <h3>Additional Information</h3>
+
+                        <div class="form-grid">
+
+                            <div class="form-group">
+                                <label for="productStatus">Status</label>
+
+                                <select id="productStatus">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                </select>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Modal Actions -->
+                    <div class="modal-actions">
+
+                        <button
+                            type="button"
+                            class="cancel-btn"
+                            id="cancelProductModal"
+                        >
+                            Cancel
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="save-product-btn"
+                            id="saveProductButton"
+                        >
+                            Add Product
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    </main>
+
+</div>
+
+
+<script>
+
+// ==========================================
+// 1. GET HTML ELEMENTS
+// ==========================================
+
+const productSearch = document.getElementById('productSearch');
+const categoryFilter = document.getElementById('categoryFilter');
+const sortProductsSelect = document.getElementById('sortProducts');
+
+const productTableBody = document.getElementById('productTableBody');
+const productEmptyRow = document.getElementById('productEmptyRow');
+
+const productModal = document.getElementById('productModal');
+const productForm = document.getElementById('productForm');
+
+const openProductModal = document.getElementById('openProductModal');
+const closeProductModal = document.getElementById('closeProductModal');
+const cancelProductModal = document.getElementById('cancelProductModal');
+
+const productIdInput = document.getElementById('productId');
+const productModalTitle = document.getElementById('productModalTitle');
+const saveProductButton = document.getElementById('saveProductButton');
+
+const totalProductsElement = document.getElementById('totalProducts');
+const lowStockElement = document.getElementById('lowStockProducts');
+const outOfStockElement = document.getElementById('outOfStockProducts');
+const inventoryValueElement = document.getElementById('totalInventoryValue');
+const inventoryValueNote = document.getElementById('inventoryValueNote');
+
+const expiryAlertList = document.getElementById('expiryAlertList');
+const expiryAlertCount = document.getElementById('expiryAlertCount');
+
+let editingRow = null;
+
+
+// ==========================================
+// 2. PRODUCT ID GENERATION
+// ==========================================
+
+let nextProductNumber = 1;
+
+function findNextProductNumber() {
+
+    const rows = productTableBody.querySelectorAll(
+        'tr[data-product-id]'
+    );
+
+    let highestNumber = 0;
+
+    rows.forEach(function (row) {
+
+        const match = (row.dataset.productId || "")
+            .match(/GL-PROD-(\d+)/);
+
+        if (match) {
+            highestNumber = Math.max(
+                highestNumber,
+                Number(match[1])
+            );
+        }
+
+    });
+
+    nextProductNumber = highestNumber + 1;
+
+}
+
+
+function generateProductId() {
+
+    findNextProductNumber();
+
+    productIdInput.value =
+        "GL-PROD-" +
+        String(nextProductNumber).padStart(3, "0");
+
+}
+
+
+// ==========================================
+// 3. FORM MODE AND MODAL
+// ==========================================
+
+function setFormMode(isEditing) {
+
+    document.getElementById('purchaseCost').required = !isEditing;
+    document.getElementById('productMRP').required = !isEditing;
+    document.getElementById('productUnit').required = !isEditing;
+    document.getElementById('reorderQuantity').required = !isEditing;
+
+}
+
+
+function resetFormMode() {
+
+    editingRow = null;
+
+    productForm.reset();
+
+    setFormMode(false);
+
+    productModalTitle.textContent = "Add New Product";
+
+    saveProductButton.textContent = "Add Product";
+
+}
+
+
+function openModal() {
+
+    resetFormMode();
+
+    generateProductId();
+
+    productModal.classList.add('active');
+
+}
+
+
+function closeModal() {
+
+    productModal.classList.remove('active');
+
+}
+
+
+openProductModal.addEventListener('click', openModal);
+
+closeProductModal.addEventListener('click', closeModal);
+
+cancelProductModal.addEventListener('click', closeModal);
+
+
+productModal.addEventListener('click', function (event) {
+
+    if (event.target === productModal) {
+        closeModal();
+    }
+
+});
+
+
+document.addEventListener('keydown', function (event) {
+
+    if (
+        event.key === "Escape" &&
+        productModal.classList.contains('active')
+    ) {
+        closeModal();
+    }
+
+});
+
+
+// ==========================================
+// 4. STOCK BADGE
+// ==========================================
+
+function updateStockBadge(row) {
+
+    const stock = Number(row.dataset.stock);
+    const reorderLevel = Number(row.dataset.reorder);
+
+    const stockCell = row.cells[3];
+
+    stockCell.replaceChildren();
+
+    const badge = document.createElement('span');
+
+    if (stock === 0) {
+
+        badge.className = "stock-out";
+        badge.textContent = "Out of stock";
+
+    }
+
+    else if (stock <= reorderLevel) {
+
+        badge.className = "stock-low";
+        badge.textContent = stock + " left";
+
+    }
+
+    else {
+
+        badge.className = "stock-good";
+        badge.textContent = stock + " in stock";
+
+    }
+
+    stockCell.appendChild(badge);
+
+}
+
+
+// ==========================================
+// 5. PRODUCT SUMMARY CARDS
+// ==========================================
+
+function updateProductSummary() {
+
+    const productRows = productTableBody.querySelectorAll(
+        'tr[data-product-id]'
+    );
+
+    let totalProducts = 0;
+    let lowStock = 0;
+    let outOfStock = 0;
+
+    let inventoryValue = 0;
+    let productsWithCost = 0;
+    let productsMissingCost = 0;
+
+
+    productRows.forEach(function (row) {
+
+        totalProducts++;
+
+        const stock = Number(row.dataset.stock);
+        const reorderLevel = Number(row.dataset.reorder);
+
+
+        if (stock === 0) {
+
+            outOfStock++;
+
+        }
+
+        else if (stock <= reorderLevel) {
+
+            lowStock++;
+
+        }
+
+
+        const costText = row.dataset.purchaseCost;
+
+
+        if (
+            costText !== undefined &&
+            costText.trim() !== "" &&
+            Number.isFinite(Number(costText)) &&
+            Number(costText) >= 0
+        ) {
+
+            inventoryValue += Number(costText) * stock;
+
+            productsWithCost++;
+
+        }
+
+        else {
+
+            productsMissingCost++;
+
+        }
+
+    });
+
+
+    totalProductsElement.textContent = totalProducts;
+
+    lowStockElement.textContent = lowStock;
+
+    outOfStockElement.textContent = outOfStock;
+
+
+    if (productsWithCost === 0) {
+
+        inventoryValueElement.textContent = "—";
+
+        inventoryValueNote.textContent =
+            "Add purchase costs to calculate";
+
+    }
+
+    else {
+
+        inventoryValueElement.textContent =
+            "₹" + inventoryValue.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+
+        inventoryValueNote.textContent =
+            productsMissingCost > 0
+                ? "Partial value — some costs missing"
+                : "Purchase cost × current stock";
+
+    }
+
+}
+
+
+// ==========================================
+// 6. SORTING PRODUCTS
+// ==========================================
+
+function sortProducts() {
+
+    const sortValue = sortProductsSelect.value;
+
+    const rows = Array.from(
+        productTableBody.querySelectorAll('tr[data-product-id]')
+    );
+
+
+    rows.sort(function (a, b) {
+
+        const nameA = a.cells[0].textContent.trim().toLowerCase();
+
+        const nameB = b.cells[0].textContent.trim().toLowerCase();
+
+
+        const priceA = Number(
+            a.cells[2].textContent.replace(/[^\d.-]/g, "")
+        ) || 0;
+
+        const priceB = Number(
+            b.cells[2].textContent.replace(/[^\d.-]/g, "")
+        ) || 0;
+
+
+        const stockA = Number(a.dataset.stock) || 0;
+
+        const stockB = Number(b.dataset.stock) || 0;
+
+
+        let comparison = 0;
+
+
+        switch (sortValue) {
+
+            case "name-asc":
+
+                comparison = nameA.localeCompare(nameB);
+
+                break;
+
+
+            case "name-desc":
+
+                comparison = nameB.localeCompare(nameA);
+
+                break;
+
+
+            case "price-asc":
+
+                comparison = priceA - priceB;
+
+                break;
+
+
+            case "price-desc":
+
+                comparison = priceB - priceA;
+
+                break;
+
+
+            case "stock-asc":
+
+                comparison = stockA - stockB;
+
+                break;
+
+
+            case "stock-desc":
+
+                comparison = stockB - stockA;
+
+                break;
+
+
+            default:
+
+                comparison = 0;
+
+        }
+
+
+        // Use Product ID to keep equal values in a consistent order.
+        if (comparison === 0) {
+
+            return (a.dataset.productId || "").localeCompare(
+                b.dataset.productId || "",
+                undefined,
+                { numeric: true }
+            );
+
+        }
+
+        return comparison;
+
+    });
+
+
+    // Reinsert sorted rows without moving the empty-state row.
+    rows.forEach(function (row) {
+
+        productTableBody.insertBefore(row, productEmptyRow);
+
+    });
+
+}
+
+
+// ==========================================
+// 7. SEARCH AND CATEGORY FILTER
+// ==========================================
+
+function filterProducts() {
+
+    const searchTerm = productSearch.value.toLowerCase().trim();
+
+    const selectedCategory = categoryFilter.value;
+
+
+    const productRows = productTableBody.querySelectorAll(
+        'tr[data-product-id]'
+    );
+
+    let visibleProducts = 0;
+
+
+    productRows.forEach(function (row) {
+
+        const productName =
+            row.cells[0].textContent.toLowerCase();
+
+        const productCategory =
+            (row.dataset.category || "").toLowerCase();
+
+
+        const matchesSearch =
+            productName.includes(searchTerm) ||
+            productCategory.includes(searchTerm);
+
+
+        const matchesCategory =
+            selectedCategory === "" ||
+            row.dataset.category === selectedCategory;
+
+
+        if (matchesSearch && matchesCategory) {
+
+            row.style.display = "";
+
+            visibleProducts++;
+
+        }
+
+        else {
+
+            row.style.display = "none";
+
+        }
+
+    });
+
+
+    productEmptyRow.style.display =
+        visibleProducts === 0 ? "" : "none";
+
+
+    // Keep the selected sorting order after filtering.
+    sortProducts();
+
+}
+
+
+productSearch.addEventListener('input', filterProducts);
+
+categoryFilter.addEventListener('change', filterProducts);
+
+sortProductsSelect.addEventListener('change', sortProducts);
+
+
+// ==========================================
+// 8. DATE FORMATTING
+// ==========================================
+
+function formatExpiryDate(dateValue) {
+
+    if (!dateValue) {
+        return "—";
+    }
+
+
+    const [year, month, day] = dateValue.split("-").map(Number);
+
+    const date = new Date(year, month - 1, day);
+
+
+    return date.toLocaleDateString("en-IN", {
+
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+
+    });
+
+}
+
+
+function getDateInputValue(displayValue) {
+
+    if (!displayValue || displayValue === "—") {
+        return "";
+    }
+
+
+    if (/^\d{4}-\d{2}-\d{2}$/.test(displayValue)) {
+        return displayValue;
+    }
+
+
+    const parsedDate = new Date(displayValue);
+
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return "";
+    }
+
+
+    const year = parsedDate.getFullYear();
+
+    const month = String(
+        parsedDate.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        parsedDate.getDate()
+    ).padStart(2, "0");
+
+
+    return `${year}-${month}-${day}`;
+
+}
+
+
+// ==========================================
+// 9. EDIT PRODUCT
+// ==========================================
+
+function startEditingProduct(row) {
+
+    editingRow = row;
+
+    productForm.reset();
+
+    setFormMode(true);
+
+
+    // Product ID
+    productIdInput.value = row.dataset.productId || "";
+
+
+    // Basic Information
+    document.getElementById('productName').value =
+        row.cells[0].textContent.trim();
+
+    document.getElementById('productCategory').value =
+        row.dataset.category || "";
+
+
+    // Pricing Information
+    document.getElementById('sellingPrice').value =
+        row.cells[2].textContent
+            .replace("₹", "")
+            .replace(/,/g, "")
+            .trim();
+
+    document.getElementById('purchaseCost').value =
+        row.dataset.purchaseCost || "";
+
+    document.getElementById('productMRP').value =
+        row.dataset.mrp || "";
+
+    document.getElementById('productGST').value =
+        row.dataset.gst || "";
+
+
+    // Inventory Information
+    document.getElementById('openingStock').value =
+        row.dataset.stock ?? "0";
+
+    document.getElementById('reorderLevel').value =
+        row.dataset.reorder ?? "0";
+
+    document.getElementById('reorderQuantity').value =
+        row.dataset.reorderQuantity || "10";
+
+    document.getElementById('productUnit').value =
+        row.dataset.unit || "";
+
+    document.getElementById('productSupplier').value =
+        row.dataset.supplier || "";
+
+    document.getElementById('productExpiry').value =
+        row.dataset.expiry ||
+        getDateInputValue(row.cells[4].textContent.trim());
+
+
+    // Additional Information
+    document.getElementById('productBrand').value =
+        row.dataset.brand || "";
+
+    document.getElementById('productBarcode').value =
+        row.dataset.barcode || "";
+
+    document.getElementById('productStatus').value =
+        row.dataset.status || "active";
+
+
+    productModalTitle.textContent = "Edit Product";
+
+    saveProductButton.textContent = "Save Changes";
+
+    productModal.classList.add('active');
+
+}
+
+
+// ==========================================
+// 10. EXPIRY ALERT SYSTEM
+// ==========================================
+
+function renderExpiryAlerts() {
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+
+    const productRows = productTableBody.querySelectorAll(
+        'tr[data-product-id]'
+    );
+
+    const alerts = [];
+
+
+    productRows.forEach(function (row) {
+
+        const productName = row.cells[0].textContent.trim();
+
+        const expiryDate = row.dataset.expiry;
+
+        const stock = Number(row.dataset.stock);
+
+
+        // Ignore products without expiry dates,
+        // zero stock, or inactive products.
+        if (
+            !expiryDate ||
+            stock <= 0 ||
+            row.dataset.status === "inactive"
+        ) {
+
+            return;
+
+        }
+
+
+        const [year, month, day] = expiryDate.split("-").map(Number);
+
+        const expiry = new Date(year, month - 1, day);
+
+        expiry.setHours(0, 0, 0, 0);
+
+
+        const difference = expiry.getTime() - today.getTime();
+
+        const daysRemaining = Math.round(
+            difference / (1000 * 60 * 60 * 24)
+        );
+
+
+        let alertType;
+        let label;
+        let message;
+
+
+        if (daysRemaining < 0) {
+
+            alertType = "expired";
+
+            label = "Expired";
+
+            message = "This product has expired.";
+
+        }
+
+        else if (daysRemaining <= 7) {
+
+            alertType = "urgent";
+
+            label = daysRemaining === 0
+                ? "Expires today"
+                : `${daysRemaining} days left`;
+
+            message = "Immediate attention required.";
+
+        }
+
+        else if (daysRemaining <= 30) {
+
+            alertType = "upcoming";
+
+            label = `${daysRemaining} days left`;
+
+            message = "Expiry approaching.";
+
+        }
+
+        else {
+
+            return;
+
+        }
+
+
+        alerts.push({
+
+            name: productName,
+            expiry: expiry,
+            days: daysRemaining,
+            type: alertType,
+            label: label,
+            message: message
+
+        });
+
+    });
+
+
+    // Sort alerts by priority.
+    const priority = {
+
+        expired: 1,
+        urgent: 2,
+        upcoming: 3
+
+    };
+
+
+    alerts.sort(function (a, b) {
+
+        if (priority[a.type] !== priority[b.type]) {
+
+            return priority[a.type] - priority[b.type];
+
+        }
+
+        return a.days - b.days;
+
+    });
+
+
+    // Update alert count.
+    expiryAlertCount.textContent =
+        `${alerts.length} ${alerts.length === 1 ? "Alert" : "Alerts"}`;
+
+
+    expiryAlertList.replaceChildren();
+
+
+    // Empty state.
+    if (alerts.length === 0) {
+
+        const emptyMessage = document.createElement('p');
+
+        emptyMessage.className = "expiry-empty";
+
+        emptyMessage.textContent =
+            "No expiry alerts. Your inventory looks good!";
+
+        expiryAlertList.appendChild(emptyMessage);
+
+        return;
+
+    }
+
+
+    // Create alert cards.
+    alerts.forEach(function (alert) {
+
+        const alertCard = document.createElement('div');
+
+        alertCard.className =
+            `expiry-alert-card ${alert.type}`;
+
+
+        const details = document.createElement('div');
+
+        details.className = "expiry-alert-details";
+
+
+        const productTitle = document.createElement('h3');
+
+        productTitle.textContent = alert.name;
+
+
+        const expiryText = document.createElement('p');
+
+        expiryText.textContent =
+            `Expires on ${alert.expiry.toLocaleDateString("en-IN", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            })}`;
+
+
+        const message = document.createElement('span');
+
+        message.textContent = alert.message;
+
+
+        details.append(
+            productTitle,
+            expiryText,
+            message
+        );
+
+
+        const status = document.createElement('span');
+
+        status.className = "expiry-status";
+
+        status.textContent = alert.label;
+
+
+        alertCard.append(details, status);
+
+        expiryAlertList.appendChild(alertCard);
+
+    });
+
+}
+
+
+// ==========================================
+// 11. REFRESH ALL PRODUCT INFORMATION
+// ==========================================
+
+function refreshProductPage() {
+
+    filterProducts();
+
+    updateProductSummary();
+
+    renderExpiryAlerts();
+
+}
+
+
+// ==========================================
+// 12. DELETE PRODUCT
+// ==========================================
+
+function deleteProduct(row) {
+
+    const productName = row.cells[0].textContent.trim();
+
+
+    const confirmDelete = confirm(
+        `Are you sure you want to delete "${productName}"?`
+    );
+
+
+    if (!confirmDelete) {
+        return;
+    }
+
+
+    row.remove();
+
+
+    // Recalculate IDs and refresh all sections.
+    findNextProductNumber();
+
+    refreshProductPage();
+
+
+    alert(`Product "${productName}" has been deleted.`);
+
+}
+
+
+// ==========================================
+// 13. EDIT AND DELETE EVENT DELEGATION
+// ==========================================
+
+productTableBody.addEventListener('click', function (event) {
+
+    const clickedButton = event.target.closest('button');
+
+
+    if (!clickedButton) {
+        return;
+    }
+
+
+    const productRow = clickedButton.closest(
+        'tr[data-product-id]'
+    );
+
+
+    if (!productRow) {
+        return;
+    }
+
+
+    if (clickedButton.classList.contains('edit-btn')) {
+
+        startEditingProduct(productRow);
+
+    }
+
+    else if (clickedButton.classList.contains('delete-btn')) {
+
+        deleteProduct(productRow);
+
+    }
+
+});
+
+
+// ==========================================
+// 14. FORM VALIDATION
+// ==========================================
+
+function validateProductData(data) {
+
+    if (!data.productName) {
+
+        alert("Please enter a product name.");
+
+        return false;
+
+    }
+
+
+    if (!data.productCategory) {
+
+        alert("Please select a product category.");
+
+        return false;
+
+    }
+
+
+    if (
+        !Number.isFinite(data.sellingPrice) ||
+        data.sellingPrice < 0
+    ) {
+
+        alert("Please enter a valid selling price.");
+
+        return false;
+
+    }
+
+
+    if (
+        data.purchaseCost === "" ||
+        !Number.isFinite(Number(data.purchaseCost)) ||
+        Number(data.purchaseCost) < 0
+    ) {
+
+        alert("Please enter a valid purchase cost.");
+
+        return false;
+
+    }
+
+
+    if (
+        data.productMRP === "" ||
+        !Number.isFinite(Number(data.productMRP)) ||
+        Number(data.productMRP) < data.sellingPrice
+    ) {
+
+        alert("MRP must be equal to or greater than the selling price.");
+
+        return false;
+
+    }
+
+
+    if (
+        !Number.isInteger(data.openingStock) ||
+        data.openingStock < 0
+    ) {
+
+        alert("Stock must be a non-negative whole number.");
+
+        return false;
+
+    }
+
+
+    if (
+        !Number.isInteger(data.reorderLevel) ||
+        data.reorderLevel < 0
+    ) {
+
+        alert("Reorder level must be a non-negative whole number.");
+
+        return false;
+
+    }
+
+
+    if (
+        !Number.isInteger(data.reorderQuantity) ||
+        data.reorderQuantity < 1
+    ) {
+
+        alert("Reorder quantity must be at least 1.");
+
+        return false;
+
+    }
+
+
+    if (!data.productUnit) {
+
+        alert("Please select a unit of measure.");
+
+        return false;
+
+    }
+
+
+    if (
+        data.productGST !== "" &&
+        (
+            !Number.isFinite(Number(data.productGST)) ||
+            Number(data.productGST) < 0 ||
+            Number(data.productGST) > 100
+        )
+    ) {
+
+        alert("Please select a valid GST percentage.");
+
+        return false;
+
+    }
+
+
+    return true;
+
+}
+
+
+// ==========================================
+// 15. ADD OR UPDATE PRODUCT
+// ==========================================
+
+productForm.addEventListener('submit', function (event) {
+
+    event.preventDefault();
+
+
+    // Collect form values.
+    const productData = {
+
+        productId: productIdInput.value,
+
+        productName:
+            document.getElementById('productName').value.trim(),
+
+        productBrand:
+            document.getElementById('productBrand').value.trim(),
+
+        productBarcode:
+            document.getElementById('productBarcode').value.trim(),
+
+        productCategory:
+            document.getElementById('productCategory').value,
+
+        purchaseCost:
+            document.getElementById('purchaseCost').value,
+
+        sellingPrice:
+            Number(document.getElementById('sellingPrice').value),
+
+        productMRP:
+            document.getElementById('productMRP').value,
+
+        productGST:
+            document.getElementById('productGST').value,
+
+        openingStock:
+            Number(document.getElementById('openingStock').value),
+
+        productUnit:
+            document.getElementById('productUnit').value,
+
+        reorderLevel:
+            Number(document.getElementById('reorderLevel').value),
+
+        reorderQuantity:
+            Number(document.getElementById('reorderQuantity').value),
+
+        productSupplier:
+            document.getElementById('productSupplier').value,
+
+        expiryDate:
+            document.getElementById('productExpiry').value,
+
+        productStatus:
+            document.getElementById('productStatus').value
+
+    };
+
+
+    const isEditing = Boolean(editingRow);
+
+    let productRow = editingRow;
+
+
+    // Validate before changing the table.
+    if (!validateProductData(productData)) {
+        return;
+    }
+
+
+    // ======================================
+    // HANDLE INACTIVE PRODUCTS
+    // ======================================
+
+    if (productData.productStatus === "inactive") {
+
+        if (isEditing) {
+
+            productRow.remove();
+
+            resetFormMode();
+
+            closeModal();
+
+            findNextProductNumber();
+
+            refreshProductPage();
+
+            alert(
+                "Product marked inactive and removed from active inventory."
+            );
+
+        }
+
+        else {
+
+            alert(
+                "Inactive products are not displayed in the active inventory table yet."
+            );
+
+        }
+
+        return;
+
+    }
+
+
+    // ======================================
+    // CREATE NEW PRODUCT ROW
+    // ======================================
+
+    if (!isEditing) {
+
+        productRow = document.createElement('tr');
+
+
+        const nameCell = document.createElement('td');
+
+        const categoryCell = document.createElement('td');
+
+        const priceCell = document.createElement('td');
+
+        const stockCell = document.createElement('td');
+
+        const expiryCell = document.createElement('td');
+
+        const actionsCell = document.createElement('td');
+
+
+        // Edit button.
+        const editButton = document.createElement('button');
+
+        editButton.className = "action-btn edit-btn";
+
+        editButton.textContent = "Edit";
+
+        editButton.type = "button";
+
+
+        // Delete button.
+        const deleteButton = document.createElement('button');
+
+        deleteButton.className = "action-btn delete-btn";
+
+        deleteButton.textContent = "Delete";
+
+        deleteButton.type = "button";
+
+
+        actionsCell.append(
+            editButton,
+            deleteButton
+        );
+
+
+        productRow.append(
+            nameCell,
+            categoryCell,
+            priceCell,
+            stockCell,
+            expiryCell,
+            actionsCell
+        );
+
+
+        productTableBody.insertBefore(
+            productRow,
+            productEmptyRow
+        );
+
+    }
+
+
+    // ======================================
+    // SAVE PRODUCT DATA IN ROW ATTRIBUTES
+    // ======================================
+
+    productRow.dataset.productId = productData.productId;
+
+    productRow.dataset.category = productData.productCategory;
+
+    productRow.dataset.stock = String(productData.openingStock);
+
+    productRow.dataset.reorder = String(productData.reorderLevel);
+
+    productRow.dataset.brand = productData.productBrand;
+
+    productRow.dataset.barcode = productData.productBarcode;
+
+    productRow.dataset.purchaseCost = productData.purchaseCost;
+
+    productRow.dataset.mrp = productData.productMRP;
+
+    productRow.dataset.gst = productData.productGST;
+
+    productRow.dataset.unit = productData.productUnit;
+
+    productRow.dataset.reorderQuantity =
+        String(productData.reorderQuantity);
+
+    productRow.dataset.supplier = productData.productSupplier;
+
+    productRow.dataset.status = productData.productStatus;
+
+    productRow.dataset.expiry = productData.expiryDate;
+
+
+    // ======================================
+    // UPDATE VISIBLE TABLE CELLS
+    // ======================================
+
+    productRow.cells[0].textContent =
+        productData.productName;
+
+    productRow.cells[1].textContent =
+        productData.productCategory;
+
+    productRow.cells[2].textContent =
+        "₹" + productData.sellingPrice.toFixed(2);
+
+    productRow.cells[4].textContent =
+        formatExpiryDate(productData.expiryDate);
+
+
+    // Update stock badge.
+    updateStockBadge(productRow);
+
+
+    // Reset modal and refresh page.
+    resetFormMode();
+
+    closeModal();
+
+    refreshProductPage();
+
+    findNextProductNumber();
+
+
+    alert(
+        isEditing
+            ? "Product updated successfully!"
+            : "Product added successfully!"
+    );
+
+});
+
+
+// ==========================================
+// 16. INITIALIZE PAGE
+// ==========================================
+
+// Update stock badges for existing sample products.
+const existingProductRows =
+    productTableBody.querySelectorAll('tr[data-product-id]');
+
+
+existingProductRows.forEach(function (row) {
+
+    updateStockBadge(row);
+
+});
+
+
+// Initialize search, sorting, summary and expiry alerts.
+refreshProductPage();
+
+</script>
+
+</body>
+</html>

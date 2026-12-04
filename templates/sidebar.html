@@ -1,0 +1,130 @@
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="sidebar-brand">
+        <div class="brand-icon">
+            <i class="fa-solid fa-leaf"></i>
+        </div>
+
+        <span class="brand-name">GreenLeaf</span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        <a href="/dashboard"
+           class="nav-link {% if request.path == '/dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-house nav-icon"></i>
+            <span class="nav-text">Dashboard</span>
+        </a>
+
+        <a href="/products"
+           class="nav-link {% if request.path == '/products' %}active{% endif %}">
+            <i class="fa-solid fa-boxes-stacked nav-icon"></i>
+            <span class="nav-text">Products</span>
+        </a>
+
+        <a href="/billing"
+           class="nav-link {% if request.path == '/billing' %}active{% endif %}">
+            <i class="fa-solid fa-cash-register nav-icon"></i>
+            <span class="nav-text">Billing</span>
+        </a>
+
+        <a href="/reports"
+           class="nav-link {% if request.path == '/reports' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line nav-icon"></i>
+            <span class="nav-text">Reports</span>
+        </a>
+
+        <a href="/suppliers"
+           class="nav-link {% if request.path == '/suppliers' %}active{% endif %}">
+            <i class="fa-solid fa-truck nav-icon"></i>
+            <span class="nav-text">Suppliers</span>
+        </a>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+        <a href="/login" class="nav-link">
+            <i class="fa-solid fa-right-from-bracket nav-icon"></i>
+            <span class="nav-text">Logout</span>
+        </a>
+    </div>
+
+</aside>
+
+
+<!-- SHARED HAMBURGER BUTTON -->
+<button class="sidebar-toggle"
+        id="sidebarToggle"
+        type="button"
+        aria-label="Toggle sidebar"
+        aria-expanded="true"
+        title="Toggle sidebar">
+    ☰
+</button>
+
+
+<!-- SHARED SIDEBAR FUNCTIONALITY -->
+<script>
+(function () {
+
+    const layout = document.querySelector(".dashboard-layout");
+    const sidebarToggle = document.querySelector("#sidebarToggle");
+
+    if (!layout || !sidebarToggle) return;
+
+    const mobileScreen = window.matchMedia("(max-width: 750px)");
+
+    function setupSidebar() {
+
+        if (mobileScreen.matches) {
+
+            layout.classList.remove("sidebar-collapsed");
+            layout.classList.add("sidebar-hidden");
+
+            sidebarToggle.setAttribute("aria-expanded", "false");
+
+        } else {
+
+            layout.classList.remove("sidebar-hidden");
+
+            sidebarToggle.setAttribute(
+                "aria-expanded",
+                !layout.classList.contains("sidebar-collapsed")
+            );
+
+        }
+
+    }
+
+    setupSidebar();
+
+    sidebarToggle.addEventListener("click", function () {
+
+        if (mobileScreen.matches) {
+
+            layout.classList.toggle("sidebar-hidden");
+
+            sidebarToggle.setAttribute(
+                "aria-expanded",
+                !layout.classList.contains("sidebar-hidden")
+            );
+
+        } else {
+
+            layout.classList.toggle("sidebar-collapsed");
+
+            sidebarToggle.setAttribute(
+                "aria-expanded",
+                !layout.classList.contains("sidebar-collapsed")
+            );
+
+        }
+
+    });
+
+    mobileScreen.addEventListener("change", setupSidebar);
+
+})();
+</script>

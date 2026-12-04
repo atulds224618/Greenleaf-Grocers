@@ -1,0 +1,193 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | GreenLeaf Grocers</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="login-page">
+
+    <main class="login-layout">
+
+        <!-- Branding Section -->
+        <section class="login-brand-panel">
+
+            <div class="brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <h1>GreenLeaf Grocers</h1>
+                <p>Inventory &amp; Sales Management System</p>
+            </div>
+
+            <div class="brand-message">
+                <span class="brand-tag">SMARTER STORE MANAGEMENT</span>
+
+                <h2>Everything your store needs, in one place.</h2>
+
+                <p>
+                    Manage inventory, process sales and understand
+                    your business with a simpler, smarter experience.
+                </p>
+            </div>
+
+            <div class="brand-footer">
+                <span class="subtitle-dot"></span>
+                Secure workspace for your store team
+            </div>
+
+        </section>
+
+
+        <!-- Login Section -->
+        <section class="login-container">
+
+            <div class="login-card">
+
+                <div class="login-card-heading">
+                    <span class="login-welcome-tag">WELCOME BACK</span>
+
+                    <h2>Sign in to your account</h2>
+
+                    <p class="login-description">
+                        Enter your details to access your store dashboard.
+                    </p>
+                </div>
+
+
+                <form class="login-form" method="POST">
+
+                    <!-- Username / Email -->
+                    <div class="form-group">
+
+                        <label for="username">Username or Email</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">✉</span>
+
+                            <input
+                                type="text"
+                                id="username"
+                                name="username"
+                                placeholder="Enter your username or email"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+
+                    </div>
+
+
+                    <!-- Password -->
+                    <div class="form-group">
+
+                        <div class="password-label-row">
+                            <label for="password">Password</label>
+                        </div>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password"
+                            >
+                                Show
+                            </button>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Remember Me and Forgot Password -->
+                    <div class="login-options">
+
+                        <label class="remember-option">
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                id="remember"
+                            >
+                            <span>Remember me</span>
+                        </label>
+
+                        <a href="#" class="forgot-password">
+                            Forgot password?
+                        </a>
+
+                    </div>
+
+
+                    <!-- Sign In -->
+                    <button type="submit" class="login-button">
+                        <span>Sign In</span>
+                        <span class="button-arrow">→</span>
+                    </button>
+
+                </form>
+
+
+                <div class="login-divider">
+                    <span></span>
+                    <p>GREENLEAF GROCERS</p>
+                    <span></span>
+                </div>
+
+
+                <p class="login-footer">
+                    Secure access for your store team
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- Show / Hide Password -->
+    <script>
+        const passwordInput = document.getElementById("password");
+        const togglePassword = document.getElementById("togglePassword");
+
+        togglePassword.addEventListener("click", function () {
+
+            const isPassword = passwordInput.type === "password";
+
+            passwordInput.type = isPassword ? "text" : "password";
+
+            togglePassword.textContent = isPassword ? "Hide" : "Show";
+
+            togglePassword.setAttribute(
+                "aria-label",
+                isPassword ? "Hide password" : "Show password"
+            );
+
+        });
+    </script>
+
+</body>
+</html>

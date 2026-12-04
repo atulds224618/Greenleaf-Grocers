@@ -1,0 +1,560 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | GreenLeaf</title>
+
+    <meta name="description"
+          content="Create your GreenLeaf account and start managing your store smarter.">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/register.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body class="register-page">
+
+    <main class="register-layout">
+
+        <!-- =====================================
+             LEFT BRANDING PANEL
+        ====================================== -->
+
+        <section class="register-brand-panel">
+
+            <a href="/" class="register-brand">
+                <div class="register-brand-icon">
+                    <i class="fa-solid fa-leaf"></i>
+                </div>
+                <span>GreenLeaf</span>
+            </a>
+
+
+            <div class="brand-content">
+
+                <span class="brand-eyebrow">
+                    YOUR BUSINESS, YOUR WORKSPACE
+                </span>
+
+                <h1>
+                    A smarter way to
+                    <span>grow your store.</span>
+                </h1>
+
+                <p>
+                    Bring your daily store operations together.
+                    Manage inventory, simplify billing and understand
+                    your business with GreenLeaf.
+                </p>
+
+
+                <div class="brand-benefits">
+
+                    <div class="brand-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>Organised Inventory</strong>
+                            <p>Keep products and stock in control.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="brand-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>Simplified Billing</strong>
+                            <p>Make everyday sales easier to manage.</p>
+                        </div>
+                    </div>
+
+
+                    <div class="brand-benefit">
+                        <span class="benefit-icon">✓</span>
+                        <div>
+                            <strong>Clear Business Insights</strong>
+                            <p>Understand your store's performance.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="brand-footer">
+                <span class="footer-status-dot"></span>
+                A better way to manage your store.
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================
+             RIGHT REGISTRATION PANEL
+        ====================================== -->
+
+        <section class="register-form-panel">
+
+            <div class="register-form-container">
+
+                <div class="form-top">
+
+                    <a href="/" class="mobile-brand">
+                        <span class="register-brand-icon">
+                            <i class="fa-solid fa-leaf"></i>
+                        </span>
+                        GreenLeaf
+                    </a>
+
+                    <p>
+                        Already have an account?
+                        <a href="/login">Sign in</a>
+                    </p>
+
+                </div>
+
+
+                <div class="form-heading">
+
+                    <span class="form-eyebrow">
+                        GET STARTED
+                    </span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Set up your store and start managing
+                        your business with GreenLeaf.
+                    </p>
+
+                </div>
+
+
+
+                <!-- REGISTRATION FORM -->
+
+                <form class="register-form"
+                      id="registerForm"
+                      method="POST"
+                      action="/register">
+
+
+                    <!-- STORE INFORMATION -->
+
+                    <div class="form-section-heading">
+
+                        <span class="section-icon">🏪</span>
+
+                        <div>
+                            <h3>Store Information</h3>
+                            <p>Tell us a little about your business.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="storeName">Store Name</label>
+
+                        <input
+                            type="text"
+                            id="storeName"
+                            name="store_name"
+                            placeholder="e.g. GreenLeaf Mart"
+                            autocomplete="organization"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="storeType">Store Type</label>
+
+                            <select id="storeType"
+                                    name="store_type"
+                                    required>
+
+                                <option value="" disabled selected>
+                                    Select store type
+                                </option>
+
+                                <option value="Grocery Store">
+                                    Grocery Store
+                                </option>
+
+                                <option value="Supermarket">
+                                    Supermarket
+                                </option>
+
+                                <option value="General Store">
+                                    General Store
+                                </option>
+
+                                <option value="Convenience Store">
+                                    Convenience Store
+                                </option>
+
+                                <option value="Other">
+                                    Other
+                                </option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="storePhone">Store Phone</label>
+
+                            <input
+                                type="tel"
+                                id="storePhone"
+                                name="store_phone"
+                                placeholder="10-digit phone number"
+                                inputmode="numeric"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                autocomplete="tel"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="storeAddress">Store Address</label>
+
+                        <input
+                            type="text"
+                            id="storeAddress"
+                            name="store_address"
+                            placeholder="Enter your store address"
+                            autocomplete="street-address"
+                            required
+                        >
+
+                    </div>
+
+
+
+                    <!-- OWNER INFORMATION -->
+
+                    <div class="form-section-heading owner-heading">
+
+                        <span class="section-icon">👤</span>
+
+                        <div>
+                            <h3>Owner Information</h3>
+                            <p>Create your personal account.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="ownerName">Full Name</label>
+
+                        <input
+                            type="text"
+                            id="ownerName"
+                            name="owner_name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="form-row">
+
+                        <div class="form-group">
+
+                            <label for="ownerEmail">Email Address</label>
+
+                            <input
+                                type="email"
+                                id="ownerEmail"
+                                name="email"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="form-group">
+
+                            <label for="ownerPhone">Mobile Number</label>
+
+                            <input
+                                type="tel"
+                                id="ownerPhone"
+                                name="owner_phone"
+                                placeholder="10-digit number"
+                                inputmode="numeric"
+                                pattern="[0-9]{10}"
+                                maxlength="10"
+                                autocomplete="tel-national"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- ACCOUNT SECURITY -->
+
+                    <div class="form-section-heading owner-heading">
+
+                        <span class="section-icon">🔐</span>
+
+                        <div>
+                            <h3>Account Security</h3>
+                            <p>Choose a secure password.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="password">Password</label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Create a password"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="password"
+                                aria-label="Show password">
+                                Show
+                            </button>
+
+                        </div>
+
+                        <small class="input-hint">
+                            Use at least 8 characters.
+                        </small>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="confirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            <input
+                                type="password"
+                                id="confirmPassword"
+                                name="confirm_password"
+                                placeholder="Enter your password again"
+                                minlength="8"
+                                autocomplete="new-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                data-target="confirmPassword"
+                                aria-label="Show confirm password">
+                                Show
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- TERMS AND CONDITIONS -->
+
+                    <div class="terms-row">
+
+                        <input
+                            type="checkbox"
+                            id="terms"
+                            name="terms"
+                            value="accepted"
+                            required
+                        >
+
+                        <label for="terms">
+                            I agree to the
+                            <a href="#" class="terms-link">
+                                Terms of Service
+                            </a>
+                            and
+                            <a href="#" class="terms-link">
+                                Privacy Policy
+                            </a>.
+                        </label>
+
+                    </div>
+
+
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button type="submit" class="create-account-button">
+
+                        <span>Create My Account</span>
+                        <span class="button-arrow">→</span>
+
+                    </button>
+
+
+                    <p class="form-bottom-text">
+                        Your store journey starts here.
+                    </p>
+
+                </form>
+
+
+                <div class="register-footer">
+                    © 2026 GreenLeaf Grocers. All rights reserved.
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+    <!-- =====================================
+         PASSWORD VISIBILITY & VALIDATION
+    ====================================== -->
+
+    <script>
+
+        // Show / hide password fields
+
+        document.querySelectorAll(".password-toggle").forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const targetId = this.getAttribute("data-target");
+
+                const passwordInput = document.getElementById(targetId);
+
+                if (passwordInput.type === "password") {
+
+                    passwordInput.type = "text";
+                    this.textContent = "Hide";
+                    this.setAttribute("aria-label", "Hide password");
+
+                } else {
+
+                    passwordInput.type = "password";
+                    this.textContent = "Show";
+                    this.setAttribute("aria-label", "Show password");
+
+                }
+
+            });
+
+        });
+
+
+
+        // Confirm that both passwords match
+
+        const registerForm = document.getElementById("registerForm");
+
+        const password = document.getElementById("password");
+
+        const confirmPassword = document.getElementById("confirmPassword");
+
+
+        confirmPassword.addEventListener("input", function() {
+
+            if (confirmPassword.value !== password.value) {
+
+                confirmPassword.setCustomValidity("Passwords do not match.");
+
+            } else {
+
+                confirmPassword.setCustomValidity("");
+
+            }
+
+        });
+
+
+        password.addEventListener("input", function() {
+
+            if (confirmPassword.value !== password.value) {
+
+                confirmPassword.setCustomValidity("Passwords do not match.");
+
+            } else {
+
+                confirmPassword.setCustomValidity("");
+
+            }
+
+        });
+
+
+        registerForm.addEventListener("submit", function(event) {
+
+            if (password.value !== confirmPassword.value) {
+
+                event.preventDefault();
+
+                confirmPassword.setCustomValidity("Passwords do not match.");
+
+                confirmPassword.reportValidity();
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>
