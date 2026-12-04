@@ -1,33 +1,101 @@
-# Python
+﻿# ==========================
+# PYTHON
+# ==========================
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
 
-# Virtual environments
+# ==========================
+# VIRTUAL ENVIRONMENTS
+# ==========================
 .venv/
 venv/
 env/
+ENV/
+env.bak/
+venv.bak/
 
-# Environment variables and secrets
+# ==========================
+# ENVIRONMENT VARIABLES
+# ==========================
 .env
 .env.*
 !.env.example
+.envrc
 
-# Flask
+# ==========================
+# FLASK
+# ==========================
 instance/
 .webassets-cache/
 
-# IDE
+# ==========================
+# DATABASE FILES
+# ==========================
+*.db
+*.sqlite
+*.sqlite3
+
+# ==========================
+# BUILD & DISTRIBUTION
+# ==========================
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+.Python
+
+# ==========================
+# TESTING & COVERAGE
+# ==========================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# ==========================
+# IDE & EDITORS
+# ==========================
 .vscode/
 .idea/
+.spyderproject
+.spyproject
+.ropeproject/
 
-# Logs and temporary files
+# ==========================
+# LOGS & TEMPORARY FILES
+# ==========================
 *.log
 *.tmp
+tempCodeRunnerFile.py
+Activation.txt
 
-# OS files
+# ==========================
+# OTHER PYTHON TOOLS
+# ==========================
+.mypy_cache/
+.dmypy.json
+.pyre/
+.pytype/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ==========================
+# OPERATING SYSTEM
+# ==========================
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# Local activation helper
-Activation.txt
+# ==========================
+# PACKAGE MANAGERS
+# ==========================
+.pdm-python
+.pdm-build/
+.pixi/
+__pypackages__/
