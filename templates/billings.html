@@ -12,7 +12,7 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/dashboard.css') }}">
 
-    <!-- Font Awesome: Shared Sidebar Icons -->
+    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
@@ -44,7 +44,6 @@
             <div class="topbar-heading">
                 <div>
                     <h1>Billing &amp; POS</h1>
-
                     <span class="page-breadcrumb">
                         Workspace / Billing
                     </span>
@@ -52,14 +51,12 @@
             </div>
 
             <div class="topbar-user">
-
                 <div>
                     <strong>Today's Sale</strong>
                     <small id="currentDate">Loading date...</small>
                 </div>
 
                 <div class="user-avatar">A</div>
-
             </div>
 
         </header>
@@ -69,7 +66,6 @@
 
             <div>
                 <h2>Create a New Sale</h2>
-
                 <p>
                     Search products, manage your cart and generate
                     customer invoices.
@@ -90,7 +86,6 @@
             <div class="catalogue-panel">
 
                 <div class="catalogue-heading">
-
                     <div>
                         <h3>Product Catalogue</h3>
                         <p>Select products to add them to the bill.</p>
@@ -99,7 +94,6 @@
                     <span class="product-count" id="productCount">
                         8 Products
                     </span>
-
                 </div>
 
                 <!-- SEARCH -->
@@ -624,37 +618,51 @@
      id="invoiceModal"
      aria-hidden="true">
 
-    <div class="invoice-modal">
+    <div class="invoice-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="invoiceModalTitle">
 
+        <!-- MODAL HEADER -->
         <div class="invoice-modal-header">
 
             <div>
                 <span class="modal-eyebrow">CUSTOMER INVOICE</span>
-                <h2>Invoice Preview</h2>
+                <h2 id="invoiceModalTitle">Invoice Preview</h2>
             </div>
 
+            <!-- CLOSE BUTTON -->
             <button class="modal-close"
                     id="closeInvoiceModal"
                     type="button"
-                    aria-label="Close invoice">
-                ×
+                    aria-label="Close invoice"
+                    title="Close invoice">
+                &times;
             </button>
 
         </div>
 
+        <!-- INVOICE PAPER -->
         <div class="invoice-paper" id="invoicePaper">
 
+            <!-- GREENLEAF BRANDING -->
             <div class="invoice-brand">
-                <span>🌿</span>
 
-                <div>
+                <div class="brand-icon">
+                    <i class="fa-solid fa-leaf"
+                       aria-hidden="true"></i>
+                </div>
+
+                <div class="invoice-brand-text">
                     <h2>GreenLeaf Grocers</h2>
                     <p>Smart Store Management</p>
                 </div>
+
             </div>
 
             <div class="invoice-divider"></div>
 
+            <!-- INVOICE DETAILS -->
             <div class="invoice-meta">
 
                 <div>
@@ -679,6 +687,7 @@
 
             </div>
 
+            <!-- INVOICE ITEMS -->
             <table class="invoice-table">
 
                 <thead>
@@ -694,6 +703,7 @@
 
             </table>
 
+            <!-- INVOICE TOTALS -->
             <div class="invoice-totals">
 
                 <div>
@@ -718,18 +728,21 @@
 
             </div>
 
+            <!-- PAYMENT DETAILS -->
             <div class="invoice-payment">
                 Payment Method:
                 <strong id="invoicePayment">Cash</strong>
             </div>
 
+            <!-- THANK YOU MESSAGE -->
             <div class="invoice-thank-you">
                 Thank you for shopping with us!
-                <span>Visit again 🌿</span>
+                <span>Visit again</span>
             </div>
 
         </div>
 
+        <!-- MODAL ACTIONS -->
         <div class="invoice-modal-actions">
 
             <button class="modal-secondary-button"
@@ -751,7 +764,7 @@
 </div>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="{{ url_for('static', filename='js/billing.js') }}"></script>
+<script src="{{ url_for('static', filename='js/billings.js') }}"></script>
 
 </body>
 </html>
