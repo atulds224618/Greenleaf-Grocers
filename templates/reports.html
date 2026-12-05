@@ -1,0 +1,319 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports & Analytics | GreenLeaf Grocers</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Shared Dashboard CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Reports CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/reports.css') }}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SHARED SIDEBAR -->
+        {% include 'sidebar.html' %}
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-heading">
+
+                    <div>
+                        <a href="/reports" class="page-title-link">
+                            <h1>Reports & Analytics</h1>
+                        </a>
+
+                        <p>
+                            <span class="subtitle-dot"></span>
+                            Track revenue and understand business performance
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <!-- ADMIN PROFILE -->
+                <div class="topbar-user">
+
+                    <div class="user-avatar">
+                        A
+                    </div>
+
+                    <div>
+                        <strong>Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- REPORTS CONTENT -->
+            <section class="reports-content">
+
+                <!-- PAGE INTRODUCTION -->
+                <div class="reports-intro">
+
+                    <div>
+                        <h2>Business Performance</h2>
+
+                        <p>
+                            Analyse your store's revenue and compare
+                            performance across different periods.
+                        </p>
+                    </div>
+
+                    <div class="reports-date">
+                        <i class="fa-regular fa-calendar"></i>
+                        <span id="currentDate"></span>
+                    </div>
+
+                </div>
+
+
+                <!-- REVENUE ANALYSIS SECTION -->
+                <section class="panel revenue-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+                            <h2>Revenue Analysis</h2>
+
+                            <p>
+                                Monitor your revenue trends and compare
+                                previous performance.
+                            </p>
+                        </div>
+
+                        <span class="panel-tag">
+                            <i class="fa-solid fa-chart-line"></i>
+                            Revenue
+                        </span>
+
+                    </div>
+
+
+                    <!-- FILTER CONTROLS -->
+                    <div class="revenue-filters">
+
+                        <div class="period-selector">
+
+                            <button class="period-btn active"
+                                    data-period="daily"
+                                    type="button">
+                                Daily
+                            </button>
+
+                            <button class="period-btn"
+                                    data-period="weekly"
+                                    type="button">
+                                Weekly
+                            </button>
+
+                            <button class="period-btn"
+                                    data-period="monthly"
+                                    type="button">
+                                Monthly
+                            </button>
+
+                        </div>
+
+
+                        <div class="custom-date-filter">
+
+                            <div class="date-input-group">
+
+                                <label for="startDate">From</label>
+
+                                <input type="date"
+                                       id="startDate">
+
+                            </div>
+
+                            <div class="date-input-group">
+
+                                <label for="endDate">To</label>
+
+                                <input type="date"
+                                       id="endDate">
+
+                            </div>
+
+                            <button id="applyDateFilter"
+                                    class="apply-filter-btn"
+                                    type="button">
+
+                                <i class="fa-solid fa-filter"></i>
+                                Apply
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REVENUE SUMMARY CARDS -->
+                    <div class="revenue-summary-grid">
+
+                        <div class="revenue-summary-card">
+
+                            <div class="revenue-card-top">
+                                <span>Total Revenue</span>
+
+                                <div class="revenue-icon">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                </div>
+                            </div>
+
+                            <h3 id="totalRevenue">₹0</h3>
+
+                            <p>Selected period</p>
+
+                        </div>
+
+
+                        <div class="revenue-summary-card">
+
+                            <div class="revenue-card-top">
+                                <span>Previous Revenue</span>
+
+                                <div class="revenue-icon previous-icon">
+                                    <i class="fa-solid fa-clock-rotate-left"></i>
+                                </div>
+                            </div>
+
+                            <h3 id="previousRevenue">₹0</h3>
+
+                            <p>Previous comparable period</p>
+
+                        </div>
+
+
+                        <div class="revenue-summary-card">
+
+                            <div class="revenue-card-top">
+                                <span>Revenue Growth</span>
+
+                                <div class="revenue-icon growth-icon">
+                                    <i class="fa-solid fa-arrow-trend-up"></i>
+                                </div>
+                            </div>
+
+                            <h3 id="revenueGrowth">0%</h3>
+
+                            <p id="growthDescription">Compared with previous period</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- REVENUE CHART -->
+                    <div class="revenue-chart-panel">
+
+                        <div class="chart-panel-heading">
+
+                            <div>
+                                <h3>Revenue Trend</h3>
+
+                                <p id="chartDescription">
+                                    Daily revenue performance
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="revenue-chart-container">
+
+                            <canvas id="revenueChart"></canvas>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- HIGHEST AND LOWEST REVENUE DAYS -->
+                    <div class="revenue-high-low-grid">
+
+                        <div class="high-low-card highest-card">
+
+                            <div class="high-low-icon">
+                                <i class="fa-solid fa-arrow-trend-up"></i>
+                            </div>
+
+                            <div>
+                                <span>Highest Revenue Day</span>
+
+                                <h3 id="highestRevenue">₹0</h3>
+
+                                <p id="highestRevenueDate">No data available</p>
+                            </div>
+
+                        </div>
+
+
+                        <div class="high-low-card lowest-card">
+
+                            <div class="high-low-icon">
+                                <i class="fa-solid fa-arrow-trend-down"></i>
+                            </div>
+
+                            <div>
+                                <span>Lowest Revenue Day</span>
+
+                                <h3 id="lowestRevenue">₹0</h3>
+
+                                <p id="lowestRevenueDate">No data available</p>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- Reports JavaScript -->
+    <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+
+</body>
+
+</html>
