@@ -54,7 +54,39 @@
 
 
 /* =========================================
-   2. REVENUE ANALYSIS PANEL
+   2. REVENUE ANALYSIS NAVIGATION
+========================================= */
+
+.revenue-preview-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--green-800);
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 9px 14px;
+    border-radius: 10px;
+    background: var(--surface-mint);
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.revenue-preview-link:hover {
+    background: #dcefe6;
+    transform: translateY(-2px);
+}
+
+.revenue-preview-link i {
+    font-size: 12px;
+}
+
+#revenueAnalysis {
+    scroll-margin-top: 25px;
+}
+
+
+/* =========================================
+   3. REVENUE ANALYSIS PANEL
 ========================================= */
 
 .revenue-panel {
@@ -73,7 +105,7 @@
 
 
 /* =========================================
-   3. REVENUE FILTERS
+   4. REVENUE FILTERS
 ========================================= */
 
 .revenue-filters {
@@ -191,7 +223,7 @@
 
 
 /* =========================================
-   4. REVENUE SUMMARY CARDS
+   5. REVENUE SUMMARY CARDS
 ========================================= */
 
 .revenue-summary-grid {
@@ -290,7 +322,7 @@
 
 
 /* =========================================
-   5. REVENUE CHART PANEL
+   6. REVENUE CHART PANEL
 ========================================= */
 
 .revenue-chart-panel {
@@ -327,7 +359,7 @@
 
 
 /* =========================================
-   6. HIGHEST & LOWEST REVENUE
+   7. HIGHEST & LOWEST REVENUE
 ========================================= */
 
 .revenue-high-low-grid {
@@ -400,7 +432,251 @@
 
 
 /* =========================================
-   7. TABLET RESPONSIVENESS
+   8. PRODUCT PERFORMANCE SECTION
+========================================= */
+
+.product-performance-section {
+    margin-top: 35px;
+}
+
+.reports-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.reports-section-heading h2 {
+    color: var(--text-main);
+    font-size: 21px;
+    margin-bottom: 5px;
+}
+
+.reports-section-heading p {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.section-tag {
+    background: var(--surface-mint);
+    color: var(--green-800);
+    padding: 8px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   9. PRODUCT SUMMARY CARDS
+========================================= */
+
+.product-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.product-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow-sm);
+}
+
+.product-summary-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: var(--surface-mint);
+    color: var(--green-700);
+    font-size: 19px;
+}
+
+.product-summary-icon.revenue-icon {
+    background: #edf3fb;
+    color: var(--blue);
+}
+
+.product-summary-card p {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.product-summary-card h3 {
+    color: var(--text-main);
+    font-size: 23px;
+    margin-bottom: 4px;
+    overflow-wrap: anywhere;
+}
+
+.product-summary-card span {
+    color: var(--text-muted);
+    font-size: 11px;
+}
+
+
+/* =========================================
+   10. TOP PRODUCTS CHART
+========================================= */
+
+.product-chart-panel,
+.product-table-panel,
+.least-selling-panel {
+    margin-bottom: 22px;
+}
+
+.product-chart-container {
+    position: relative;
+    height: 350px;
+    margin-top: 20px;
+}
+
+
+/* =========================================
+   11. PRODUCT PERFORMANCE TABLE
+========================================= */
+
+.product-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 18px;
+}
+
+.product-performance-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+.product-performance-table th {
+    text-align: left;
+    padding: 14px 16px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    background: var(--surface-soft);
+    border-bottom: 1px solid var(--border);
+}
+
+.product-performance-table td {
+    padding: 16px;
+    color: var(--text-main);
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+}
+
+.product-performance-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.product-performance-table tbody tr:hover {
+    background: var(--surface-soft);
+}
+
+.product-name-cell,
+.product-units-cell {
+    font-weight: 600;
+}
+
+.product-revenue-cell {
+    font-weight: 600;
+    color: var(--green-700) !important;
+}
+
+
+/* =========================================
+   12. PRODUCT PERFORMANCE BADGES
+========================================= */
+
+.performance-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.performance-badge.high {
+    color: #187563;
+    background: #e5f5ed;
+}
+
+.performance-badge.medium {
+    color: #a36b22;
+    background: #fff3df;
+}
+
+.performance-badge.low {
+    color: #c04c50;
+    background: #fdebec;
+}
+
+
+/* =========================================
+   13. LEAST-SELLING PRODUCTS
+========================================= */
+
+.least-selling-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.least-selling-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--surface-soft);
+}
+
+.least-product-name {
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.least-product-units {
+    color: var(--text-muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.least-selling-count {
+    color: #c04c50;
+    background: #fdebec;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+
+/* =========================================
+   14. TABLET RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 1100px) {
@@ -416,9 +692,21 @@
 
 }
 
+@media (max-width: 900px) {
+
+    .product-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .least-selling-list {
+        grid-template-columns: 1fr;
+    }
+
+}
+
 
 /* =========================================
-   8. MOBILE RESPONSIVENESS
+   15. MOBILE RESPONSIVENESS
 ========================================= */
 
 @media (max-width: 750px) {
@@ -459,12 +747,34 @@
         gap: 12px;
     }
 
+    .product-chart-container {
+        height: 300px;
+    }
+
+    .product-summary-card {
+        padding: 17px;
+    }
+
 }
 
 
 /* =========================================
-   9. SMALL MOBILE
+   16. SMALL MOBILE
 ========================================= */
+
+@media (max-width: 600px) {
+
+    .product-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reports-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+}
 
 @media (max-width: 480px) {
 
@@ -493,7 +803,7 @@
 
     .custom-date-filter {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
     }
 
@@ -547,7 +857,7 @@
 
 
 /* =========================================
-   10. VERY SMALL MOBILE
+   17. VERY SMALL MOBILE
 ========================================= */
 
 @media (max-width: 350px) {
@@ -574,7 +884,7 @@
 
 
 /* =========================================
-   11. ACCESSIBILITY
+   18. ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {
@@ -582,8 +892,18 @@
     .revenue-summary-card,
     .high-low-card,
     .period-btn,
-    .apply-filter-btn {
+    .apply-filter-btn,
+    .revenue-preview-link {
         transition: none;
     }
 
+    html {
+        scroll-behavior: auto;
+    }
+
+}
+
+/* Smooth navigation for the Revenue Analysis link */
+html {
+    scroll-behavior: smooth;
 }
