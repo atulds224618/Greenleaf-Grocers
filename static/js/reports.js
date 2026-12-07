@@ -31,6 +31,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const chartDescription = document.getElementById("chartDescription");
     const chartCanvas = document.getElementById("revenueChart");
 
+
     /* =========================================
        2. CURRENT DATE
     ========================================= */
@@ -58,9 +59,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    function parseInputDate(value) {
+
+        if (!value) {
+            return null;
+        }
+
+        const parts = value.split("-").map(Number);
+
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+            return null;
+        }
+
+        const [year, month, day] = parts;
+
+        const date = new Date(year, month - 1, day);
+
+        if (
+            date.getFullYear() !== year ||
+            date.getMonth() !== month - 1 ||
+            date.getDate() !== day
+        ) {
+            return null;
+        }
+
+        date.setHours(0, 0, 0, 0);
+
+        return date;
+
+    }
+
     if (currentDateElement) {
         currentDateElement.textContent = formatDate(today);
     }
+
 
     /* =========================================
        3. SAMPLE REVENUE DATA
@@ -98,6 +130,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
 
     /* =========================================
        4. HELPER FUNCTIONS
@@ -169,6 +202,7 @@ document.addEventListener("DOMContentLoaded", function () {
         };
 
     }
+
 
     /* =========================================
        5. REVENUE CHART INITIALIZATION
@@ -321,6 +355,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        6. GET REVENUE FOR A DATE RANGE
     ========================================= */
@@ -337,6 +372,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
 
     /* =========================================
        7. GROUP REVENUE BY DAY
@@ -356,6 +392,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
 
     /* =========================================
        8. GROUP REVENUE BY WEEK
@@ -395,6 +432,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
 
     /* =========================================
        9. GROUP REVENUE BY MONTH
@@ -439,6 +477,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
 
     /* =========================================
        10. UPDATE REVENUE SUMMARY
@@ -519,6 +558,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        11. HIGHEST AND LOWEST REVENUE DAYS
     ========================================= */
@@ -577,6 +617,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        12. UPDATE REVENUE CHART
     ========================================= */
@@ -628,6 +669,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const previousValues = previousGrouped.map(item => item.revenue);
 
+        // Align previous period values with current chart labels.
+        // This is a visual comparison by position for the demo data.
+
         const alignedPreviousValues = labels.map(function (_, index) {
 
             return previousValues[index] ?? null;
@@ -644,6 +688,7 @@ document.addEventListener("DOMContentLoaded", function () {
         revenueChart.update();
 
     }
+
 
     /* =========================================
        13. MAIN REPORT UPDATE FUNCTION
@@ -677,6 +722,7 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
     }
+
 
     /* =========================================
        14. PERIOD BUTTON FUNCTIONALITY
@@ -727,6 +773,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const period = button.dataset.period;
 
+            if (!["daily", "weekly", "monthly"].includes(period)) {
+                return;
+            }
+
             setActivePeriod(period);
 
             const dates = getPeriodDates(period);
@@ -751,6 +801,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+
     /* =========================================
        15. CUSTOM DATE FILTER
     ========================================= */
@@ -772,13 +823,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
             }
 
-            const startDate = new Date(
-                startDateInput.value + "T00:00:00"
-            );
+            const startDate = parseInputDate(startDateInput.value);
+            const endDate = parseInputDate(endDateInput.value);
 
-            const endDate = new Date(
-                endDateInput.value + "T00:00:00"
-            );
+            if (!startDate || !endDate) {
+
+                alert("Please select valid dates.");
+
+                return;
+
+            }
 
             if (startDate > endDate) {
 
@@ -808,6 +862,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        16. INITIALIZE REVENUE REPORT
     ========================================= */
@@ -829,6 +884,7 @@ document.addEventListener("DOMContentLoaded", function () {
         initialDates.end,
         "daily"
     );
+
 
     /* =========================================
        17. PRODUCT PERFORMANCE DATA
@@ -946,6 +1002,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     ];
 
+
     /* =========================================
        18. PRODUCT REVENUE CALCULATION
     ========================================= */
@@ -977,6 +1034,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }).format(amount);
 
     }
+
 
     /* =========================================
        19. PRODUCT SUMMARY CARDS
@@ -1022,6 +1080,7 @@ document.addEventListener("DOMContentLoaded", function () {
             productsWithRevenue.length;
 
     }
+
 
     /* =========================================
        20. PRODUCT PERFORMANCE TABLE
@@ -1086,6 +1145,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        21. LEAST-SELLING PRODUCTS
     ========================================= */
@@ -1121,6 +1181,7 @@ document.addEventListener("DOMContentLoaded", function () {
         `).join("");
 
     }
+
 
     /* =========================================
        22. TOP 10 PRODUCTS CHART
@@ -1225,6 +1286,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        23. CATEGORY ANALYSIS
     ========================================= */
@@ -1258,18 +1320,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Convert category object into an array.
-
     const categoryData = Object.values(categorySales);
-
-    // Calculate total category revenue.
 
     const totalCategoryRevenue = categoryData.reduce(
         (total, category) => total + category.revenue,
         0
     );
-
-    // Calculate each category's revenue contribution.
 
     categoryData.forEach(category => {
 
@@ -1279,16 +1335,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Sort categories by revenue, highest to lowest.
-
     categoryData.sort((a, b) => b.revenue - a.revenue);
-
-    // Find the best and lowest revenue categories.
 
     const bestCategory = categoryData[0] || null;
 
     const weakestCategory =
         categoryData[categoryData.length - 1] || null;
+
 
     /* =========================================
        24. CATEGORY SUMMARY CARDS
@@ -1352,6 +1405,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     /* =========================================
        25. CATEGORY PERFORMANCE TABLE
     ========================================= */
@@ -1404,6 +1458,7 @@ document.addEventListener("DOMContentLoaded", function () {
         `).join("");
 
     }
+
 
     /* =========================================
        26. CATEGORY REVENUE DOUGHNUT CHART
@@ -1503,5 +1558,891 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
+
+    /* =========================================
+       27. PAYMENT TRANSACTION DATA
+    ========================================= */
+
+    // Temporary demo transaction data.
+    // Later, this data will come from the database.
+
+    const paymentData = [
+
+        {
+            transactionId: 101,
+            amount: 1250,
+            paymentMethod: "UPI",
+            date: "2026-12-07"
+        },
+
+        {
+            transactionId: 102,
+            amount: 850,
+            paymentMethod: "Cash",
+            date: "2026-12-07"
+        },
+
+        {
+            transactionId: 103,
+            amount: 2100,
+            paymentMethod: "Card",
+            date: "2026-12-07"
+        },
+
+        {
+            transactionId: 104,
+            amount: 650,
+            paymentMethod: "UPI",
+            date: "2026-12-06"
+        },
+
+        {
+            transactionId: 105,
+            amount: 450,
+            paymentMethod: "Cash",
+            date: "2026-12-06"
+        },
+
+        {
+            transactionId: 106,
+            amount: 1800,
+            paymentMethod: "Card",
+            date: "2026-12-06"
+        },
+
+        {
+            transactionId: 107,
+            amount: 950,
+            paymentMethod: "UPI",
+            date: "2026-12-05"
+        },
+
+        {
+            transactionId: 108,
+            amount: 700,
+            paymentMethod: "Cash",
+            date: "2026-12-05"
+        },
+
+        {
+            transactionId: 109,
+            amount: 1450,
+            paymentMethod: "UPI",
+            date: "2026-12-05"
+        },
+
+        {
+            transactionId: 110,
+            amount: 1200,
+            paymentMethod: "Card",
+            date: "2026-12-05"
+        }
+
+    ];
+
+
+    /* =========================================
+       28. PAYMENT REVENUE CALCULATIONS
+    ========================================= */
+
+    const paymentMethods = ["Cash", "UPI", "Card"];
+
+    const paymentSummary = paymentMethods.map(function (method) {
+
+        const methodTransactions = paymentData.filter(function (transaction) {
+
+            return transaction.paymentMethod === method;
+
+        });
+
+        const methodRevenue = methodTransactions.reduce(
+            (total, transaction) => total + transaction.amount,
+            0
+        );
+
+        return {
+
+            method: method,
+
+            transactions: methodTransactions.length,
+
+            revenue: methodRevenue,
+
+            contribution: 0
+
+        };
+
+    });
+
+    const totalPaymentRevenue = paymentSummary.reduce(
+        (total, payment) => total + payment.revenue,
+        0
+    );
+
+    paymentSummary.forEach(function (payment) {
+
+        payment.contribution = totalPaymentRevenue > 0
+            ? (payment.revenue / totalPaymentRevenue) * 100
+            : 0;
+
+    });
+
+
+    /* =========================================
+       29. PAYMENT SUMMARY CARDS
+    ========================================= */
+
+    const cashRevenueElement = document.getElementById("cashRevenue");
+    const upiRevenueElement = document.getElementById("upiRevenue");
+    const cardRevenueElement = document.getElementById("cardRevenue");
+
+    const cashContributionElement = document.getElementById(
+        "cashContribution"
+    );
+
+    const upiContributionElement = document.getElementById(
+        "upiContribution"
+    );
+
+    const cardContributionElement = document.getElementById(
+        "cardContribution"
+    );
+
+    const cashPayment = paymentSummary.find(
+        payment => payment.method === "Cash"
+    );
+
+    const upiPayment = paymentSummary.find(
+        payment => payment.method === "UPI"
+    );
+
+    const cardPayment = paymentSummary.find(
+        payment => payment.method === "Card"
+    );
+
+    if (cashRevenueElement && cashPayment) {
+
+        cashRevenueElement.textContent =
+            formatProductCurrency(cashPayment.revenue);
+
+    }
+
+    if (cashContributionElement && cashPayment) {
+
+        cashContributionElement.textContent =
+            cashPayment.contribution.toFixed(1) + "% contribution";
+
+    }
+
+    if (upiRevenueElement && upiPayment) {
+
+        upiRevenueElement.textContent =
+            formatProductCurrency(upiPayment.revenue);
+
+    }
+
+    if (upiContributionElement && upiPayment) {
+
+        upiContributionElement.textContent =
+            upiPayment.contribution.toFixed(1) + "% contribution";
+
+    }
+
+    if (cardRevenueElement && cardPayment) {
+
+        cardRevenueElement.textContent =
+            formatProductCurrency(cardPayment.revenue);
+
+    }
+
+    if (cardContributionElement && cardPayment) {
+
+        cardContributionElement.textContent =
+            cardPayment.contribution.toFixed(1) + "% contribution";
+
+    }
+
+
+    /* =========================================
+       30. PAYMENT REVENUE DOUGHNUT CHART
+    ========================================= */
+
+    const paymentChartCanvas = document.getElementById(
+        "paymentRevenueChart"
+    );
+
+    if (paymentChartCanvas && typeof Chart !== "undefined") {
+
+        new Chart(paymentChartCanvas, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: paymentSummary.map(payment => payment.method),
+
+                datasets: [{
+
+                    label: "Payment Revenue",
+
+                    data: paymentSummary.map(payment => payment.revenue),
+
+                    backgroundColor: [
+                        "#e6b141",
+                        "#21947a",
+                        "#4d83c7"
+                    ],
+
+                    borderColor: "#ffffff",
+
+                    borderWidth: 3,
+
+                    hoverOffset: 8
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                cutout: "65%",
+
+                plugins: {
+
+                    legend: {
+
+                        position: "bottom",
+
+                        labels: {
+
+                            usePointStyle: true,
+
+                            padding: 20,
+
+                            font: {
+                                family: "Inter",
+                                size: 11
+                            }
+
+                        }
+
+                    },
+
+                    tooltip: {
+
+                        callbacks: {
+
+                            label: function (context) {
+
+                                const payment = paymentSummary[context.dataIndex];
+
+                                return (
+                                    " " +
+                                    payment.method +
+                                    ": " +
+                                    formatProductCurrency(payment.revenue) +
+                                    " (" +
+                                    payment.contribution.toFixed(1) +
+                                    "%)"
+                                );
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    }
+
+
+    /* =========================================
+       31. PAYMENT PERFORMANCE TABLE
+    ========================================= */
+
+    const paymentTableBody = document.getElementById(
+        "paymentPerformanceBody"
+    );
+
+    if (paymentTableBody) {
+
+        paymentTableBody.innerHTML = paymentSummary.map(payment => {
+
+            let paymentIcon = "";
+
+            if (payment.method === "Cash") {
+
+                paymentIcon = "fa-money-bill-wave";
+
+            } else if (payment.method === "UPI") {
+
+                paymentIcon = "fa-mobile-screen-button";
+
+            } else if (payment.method === "Card") {
+
+                paymentIcon = "fa-credit-card";
+
+            }
+
+            return `
+
+                <tr>
+
+                    <td class="payment-method-cell">
+
+                        <i class="fa-solid ${paymentIcon}"></i>
+
+                        ${payment.method}
+
+                    </td>
+
+                    <td>
+                        ${payment.transactions.toLocaleString("en-IN")}
+                    </td>
+
+                    <td class="payment-revenue-cell">
+                        ${formatProductCurrency(payment.revenue)}
+                    </td>
+
+                    <td>
+
+                        <div class="payment-contribution">
+
+                            <div class="contribution-track">
+
+                                <div
+                                    class="contribution-fill"
+                                    style="width: ${payment.contribution}%"
+                                ></div>
+
+                            </div>
+
+                            <span class="contribution-value">
+                                ${payment.contribution.toFixed(1)}%
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    /* =========================================
+       32. DETAILED SALES REPORT DATA
+    ========================================= */
+
+    // Temporary demo transaction data.
+    // Later, records will come from the database.
+
+    const salesReportData = [
+
+        {
+            invoiceId: "INV-2026-001",
+            date: "2026-12-07",
+            customer: "Rahul Sharma",
+            phone: "9876543210",
+            paymentMethod: "UPI",
+            amount: 1250,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-002",
+            date: "2026-12-07",
+            customer: "Priya Verma",
+            phone: "9812345670",
+            paymentMethod: "Cash",
+            amount: 850,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-003",
+            date: "2026-12-07",
+            customer: "Aman Thakur",
+            phone: "9876501234",
+            paymentMethod: "Card",
+            amount: 2100,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-004",
+            date: "2026-12-06",
+            customer: "Neha Gupta",
+            phone: "9898765432",
+            paymentMethod: "UPI",
+            amount: 650,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-005",
+            date: "2026-12-06",
+            customer: "Karan Singh",
+            phone: "9876123450",
+            paymentMethod: "Cash",
+            amount: 450,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-006",
+            date: "2026-12-06",
+            customer: "Simran Kaur",
+            phone: "9811122233",
+            paymentMethod: "Card",
+            amount: 1800,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-007",
+            date: "2026-12-05",
+            customer: "Arjun Mehta",
+            phone: "9890011223",
+            paymentMethod: "UPI",
+            amount: 950,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-008",
+            date: "2026-12-05",
+            customer: "Ananya Sharma",
+            phone: "9870012345",
+            paymentMethod: "Cash",
+            amount: 700,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-009",
+            date: "2026-12-05",
+            customer: "Rohit Kumar",
+            phone: "9810098765",
+            paymentMethod: "UPI",
+            amount: 1450,
+            status: "Completed"
+        },
+
+        {
+            invoiceId: "INV-2026-010",
+            date: "2026-12-05",
+            customer: "Isha Verma",
+            phone: "9898989898",
+            paymentMethod: "Card",
+            amount: 1200,
+            status: "Completed"
+        }
+
+    ];
+
+
+    /* =========================================
+       33. DETAILED SALES REPORT ELEMENTS
+    ========================================= */
+
+    const salesSearch = document.getElementById("salesSearchInput");
+
+    const salesStartDate = document.getElementById("salesStartDate");
+
+    const salesEndDate = document.getElementById("salesEndDate");
+
+    const applySalesFilter = document.getElementById("applySalesFilter");
+
+    const resetSalesFilter = document.getElementById("resetSalesFilter");
+
+    const salesRecordCount = document.getElementById("salesRecordCount");
+
+    const salesReportBody = document.getElementById("detailedSalesTableBody");
+
+    const completedTransactionCount = document.getElementById(
+        "completedTransactionCount"
+    );
+
+    const detailedSalesTotal = document.getElementById(
+        "detailedSalesTotal"
+    );
+
+    const salesEmptyState = document.getElementById("salesEmptyState");
+
+
+    /* =========================================
+       34. SALES REPORT HELPER FUNCTIONS
+    ========================================= */
+
+    function formatSalesDate(dateString) {
+
+        const date = parseInputDate(dateString);
+
+        if (!date) {
+            return "Invalid date";
+        }
+
+        return date.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric"
+        });
+
+    }
+
+    // Escape dynamic text before inserting it into HTML.
+
+    function escapeSalesText(value) {
+
+        return String(value ?? "").replace(/[&<>"']/g, function (character) {
+
+            const entities = {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            };
+
+            return entities[character];
+
+        });
+
+    }
+
+
+    /* =========================================
+       35. DISPLAY SALES REPORT TABLE
+    ========================================= */
+
+    function renderSalesReport(data) {
+
+        if (!salesReportBody) {
+            return;
+        }
+
+        // Calculate total amount of displayed transactions.
+
+        const totalSalesAmount = data.reduce(
+            (total, sale) => total + Number(sale.amount || 0),
+            0
+        );
+
+        // Update the transaction count.
+
+        if (salesRecordCount) {
+
+            salesRecordCount.textContent =
+                `${data.length} transactions found`;
+
+        }
+
+        if (completedTransactionCount) {
+
+            completedTransactionCount.textContent =
+                data.length.toLocaleString("en-IN");
+
+        }
+
+        if (detailedSalesTotal) {
+
+            detailedSalesTotal.textContent =
+                formatProductCurrency(totalSalesAmount);
+
+        }
+
+        // Show or hide the separate HTML empty-state element.
+
+        if (salesEmptyState) {
+
+            salesEmptyState.style.display =
+                data.length === 0 ? "block" : "none";
+
+        }
+
+        // Display an empty table row when no records match.
+
+        if (data.length === 0) {
+
+            salesReportBody.innerHTML = `
+
+                <tr>
+
+                    <td colspan="6" class="sales-empty-state">
+                        No completed transactions found.
+                    </td>
+
+                </tr>
+
+            `;
+
+            return;
+
+        }
+
+        // Generate table rows.
+
+        salesReportBody.innerHTML = data.map(function (sale) {
+
+            const paymentClass = String(sale.paymentMethod || "")
+                .toLowerCase()
+                .replace(/\s+/g, "-");
+
+            return `
+
+                <tr>
+
+                    <td class="sales-invoice-cell">
+                        ${escapeSalesText(sale.invoiceId)}
+                    </td>
+
+                    <td>
+                        ${formatSalesDate(sale.date)}
+                    </td>
+
+                    <td class="sales-customer-cell">
+
+                        <div class="sales-customer-name">
+                            ${escapeSalesText(sale.customer)}
+                        </div>
+
+                        <div class="sales-customer-phone">
+                            ${escapeSalesText(sale.phone)}
+                        </div>
+
+                    </td>
+
+                    <td>
+
+                        <span class="sales-payment-method ${paymentClass}">
+                            ${escapeSalesText(sale.paymentMethod)}
+                        </span>
+
+                    </td>
+
+                    <td class="sales-amount-cell">
+                        ${formatProductCurrency(Number(sale.amount || 0))}
+                    </td>
+
+                    <td>
+
+                        <span class="sales-status-badge completed">
+                            ${escapeSalesText(sale.status)}
+                        </span>
+
+                    </td>
+
+                </tr>
+
+            `;
+
+        }).join("");
+
+    }
+
+
+    /* =========================================
+       36. FILTER SALES TRANSACTIONS
+    ========================================= */
+
+    function filterSalesReport() {
+
+        const searchValue = salesSearch
+            ? salesSearch.value.trim().toLowerCase()
+            : "";
+
+        const startValue = salesStartDate
+            ? salesStartDate.value
+            : "";
+
+        const endValue = salesEndDate
+            ? salesEndDate.value
+            : "";
+
+        // Filter completed transactions only.
+
+        const filteredSales = salesReportData.filter(function (sale) {
+
+            const matchesStatus =
+                String(sale.status).toLowerCase() === "completed";
+
+            // Search invoice ID, customer, phone, or payment method.
+
+            const searchableText = [
+                sale.invoiceId,
+                sale.customer,
+                sale.phone,
+                sale.paymentMethod
+            ].join(" ").toLowerCase();
+
+            const matchesSearch =
+                searchableText.includes(searchValue);
+
+            // Compare ISO dates (YYYY-MM-DD).
+
+            const matchesStartDate =
+                !startValue || sale.date >= startValue;
+
+            const matchesEndDate =
+                !endValue || sale.date <= endValue;
+
+            return (
+                matchesStatus &&
+                matchesSearch &&
+                matchesStartDate &&
+                matchesEndDate
+            );
+
+        });
+
+        renderSalesReport(filteredSales);
+
+    }
+
+
+    /* =========================================
+       37. APPLY SALES DATE FILTER
+    ========================================= */
+
+    if (applySalesFilter) {
+
+        applySalesFilter.addEventListener("click", function () {
+
+            const startValue = salesStartDate
+                ? salesStartDate.value
+                : "";
+
+            const endValue = salesEndDate
+                ? salesEndDate.value
+                : "";
+
+            const startDate = startValue
+                ? parseInputDate(startValue)
+                : null;
+
+            const endDate = endValue
+                ? parseInputDate(endValue)
+                : null;
+
+            if (startValue && !startDate) {
+
+                alert("Please select a valid start date.");
+
+                return;
+
+            }
+
+            if (endValue && !endDate) {
+
+                alert("Please select a valid end date.");
+
+                return;
+
+            }
+
+            if (startValue && endValue && startValue > endValue) {
+
+                alert("Start date cannot be after end date.");
+
+                return;
+
+            }
+
+            const todayString = formatInputDate(today);
+
+            if (startValue && startValue > todayString) {
+
+                alert("Start date cannot be in the future.");
+
+                return;
+
+            }
+
+            if (endValue && endValue > todayString) {
+
+                alert("End date cannot be in the future.");
+
+                return;
+
+            }
+
+            filterSalesReport();
+
+        });
+
+    }
+
+
+    /* =========================================
+       38. SALES SEARCH FUNCTIONALITY
+    ========================================= */
+
+    if (salesSearch) {
+
+        salesSearch.addEventListener("input", function () {
+
+            filterSalesReport();
+
+        });
+
+    }
+
+
+    /* =========================================
+       39. RESET SALES FILTERS
+    ========================================= */
+
+    if (resetSalesFilter) {
+
+        resetSalesFilter.addEventListener("click", function () {
+
+            if (salesSearch) {
+                salesSearch.value = "";
+            }
+
+            if (salesStartDate) {
+                salesStartDate.value = "";
+            }
+
+            if (salesEndDate) {
+                salesEndDate.value = "";
+            }
+
+            renderSalesReport(
+                salesReportData.filter(sale =>
+                    sale.status.toLowerCase() === "completed"
+                )
+            );
+
+        });
+
+    }
+
+
+    /* =========================================
+       40. INITIALIZE DETAILED SALES REPORT
+    ========================================= */
+
+    renderSalesReport(
+        salesReportData.filter(sale =>
+            sale.status.toLowerCase() === "completed"
+        )
+    );
+
 
 });

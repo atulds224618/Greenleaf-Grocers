@@ -158,519 +158,42 @@
                 <nav class="reports-navigation" aria-label="Reports sections">
 
                     <a href="#revenueAnalysis" class="reports-nav-link">
-
                         <i class="fa-solid fa-chart-line"></i>
-
                         Revenue Analysis
-
                     </a>
-
 
                     <a href="#productPerformance" class="reports-nav-link">
-
                         <i class="fa-solid fa-box"></i>
-
                         Product Performance
-
                     </a>
 
-
                     <a href="#categoryAnalysis" class="reports-nav-link">
-
                         <i class="fa-solid fa-layer-group"></i>
-
                         Category Analysis
+                    </a>
 
+                    <a href="#paymentAnalysis" class="reports-nav-link">
+                        <i class="fa-solid fa-wallet"></i>
+                        Payment Analysis
+                    </a>
+
+                    <a href="#detailedSalesReport" class="reports-nav-link">
+                        <i class="fa-solid fa-file-invoice"></i>
+                        Detailed Sales Report
                     </a>
 
                 </nav>
 
 
                 <!-- =========================================
-                     REVENUE ANALYSIS MAIN SECTION
+                     REPORTS MAIN PANEL
                 ========================================== -->
 
                 <section class="panel revenue-panel">
 
 
-                    <!-- =================================
-                         REVENUE SECTION HEADING
-                    ================================== -->
-
-                    <div class="panel-heading revenue-preview">
-
-                        <div>
-
-                            <h2>Revenue Analysis</h2>
-
-                            <p>
-                                Monitor your revenue trends and compare
-                                previous performance.
-                            </p>
-
-                        </div>
-
-
-                        <span class="panel-tag">
-
-                            <i class="fa-solid fa-chart-line"></i>
-
-                            Revenue
-
-                        </span>
-
-                    </div>
-
-
                     <!-- =========================================
-                         PRODUCT PERFORMANCE SECTION
-                    ========================================== -->
-
-                    <section
-                        class="product-performance-section"
-                        id="productPerformance"
-                    >
-
-
-                        <!-- PRODUCT SECTION HEADING -->
-
-                        <div class="reports-section-heading">
-
-                            <div>
-
-                                <h2>Product Performance</h2>
-
-                                <p>
-                                    Understand your best and slowest-selling products
-                                </p>
-
-                            </div>
-
-
-                            <span class="section-tag">
-
-                                Sales Insights
-
-                                <i class="fa-solid fa-arrow-down"></i>
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- =================================
-                             PRODUCT SUMMARY CARDS
-                        ================================== -->
-
-                        <div class="product-summary-grid">
-
-
-                            <!-- TOTAL UNITS SOLD -->
-
-                            <div class="product-summary-card">
-
-                                <div class="product-summary-icon">
-
-                                    <i class="fa-solid fa-box"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Total Units Sold</p>
-
-                                    <h3 id="totalUnitsSold">0</h3>
-
-                                    <span>Across all products</span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- PRODUCT REVENUE -->
-
-                            <div class="product-summary-card">
-
-                                <div class="product-summary-icon revenue-icon">
-
-                                    <i class="fa-solid fa-indian-rupee-sign"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Product Revenue</p>
-
-                                    <h3 id="productTotalRevenue">₹0</h3>
-
-                                    <span>Revenue from products</span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- PRODUCTS ANALYZED -->
-
-                            <div class="product-summary-card">
-
-                                <div class="product-summary-icon">
-
-                                    <i class="fa-solid fa-layer-group"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Products Analyzed</p>
-
-                                    <h3 id="productsAnalyzed">0</h3>
-
-                                    <span>Unique products</span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================
-                             TOP 10 SELLING PRODUCTS CHART
-                        ================================== -->
-
-                        <div class="panel product-chart-panel">
-
-                            <div class="panel-heading">
-
-                                <div>
-
-                                    <h3>Top 10 Selling Products</h3>
-
-                                    <p>
-                                        Products ranked by total units sold
-                                    </p>
-
-                                </div>
-
-
-                                <span class="panel-tag">
-                                    Best Performers
-                                </span>
-
-                            </div>
-
-
-                            <div class="product-chart-container">
-
-                                <canvas id="topProductsChart"></canvas>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================
-                             PRODUCT PERFORMANCE TABLE
-                        ================================== -->
-
-                        <div class="panel product-table-panel">
-
-                            <div class="panel-heading">
-
-                                <div>
-
-                                    <h3>Product Sales Breakdown</h3>
-
-                                    <p>
-                                        Units sold and revenue generated per product
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="product-table-wrapper">
-
-                                <table class="product-performance-table">
-
-                                    <thead>
-
-                                        <tr>
-                                            <th>Product</th>
-                                            <th>Units Sold</th>
-                                            <th>Revenue Generated</th>
-                                            <th>Performance</th>
-                                        </tr>
-
-                                    </thead>
-
-
-                                    <tbody id="productPerformanceBody">
-                                        <!-- JavaScript will fill this -->
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================
-                             LEAST-SELLING PRODUCTS
-                        ================================== -->
-
-                        <div class="panel least-selling-panel">
-
-                            <div class="panel-heading">
-
-                                <div>
-
-                                    <h3>Least-Selling Products</h3>
-
-                                    <p>
-                                        Products with the lowest unit sales
-                                    </p>
-
-                                </div>
-
-
-                                <span class="panel-tag warning-tag">
-                                    Needs Attention
-                                </span>
-
-                            </div>
-
-
-                            <div
-                                class="least-selling-list"
-                                id="leastSellingProducts"
-                            >
-                                <!-- JavaScript will fill this -->
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    <!-- =========================================
-                         CATEGORY ANALYSIS SECTION
-                    ========================================== -->
-
-                    <section
-                        class="category-analysis-section"
-                        id="categoryAnalysis"
-                    >
-
-
-                        <!-- CATEGORY SECTION HEADING -->
-
-                        <div class="reports-section-heading">
-
-                            <div>
-
-                                <h2>Category Analysis</h2>
-
-                                <p>
-                                    Understand revenue contribution and sales
-                                    across product categories
-                                </p>
-
-                            </div>
-
-
-                            <span class="section-tag">
-
-                                Category Insights
-
-                                <i class="fa-solid fa-arrow-down"></i>
-
-                            </span>
-
-                        </div>
-
-
-                        <!-- =================================
-                             CATEGORY SUMMARY CARDS
-                        ================================== -->
-
-                        <div class="category-summary-grid">
-
-
-                            <!-- TOTAL CATEGORIES -->
-
-                            <div class="category-summary-card">
-
-                                <div class="category-summary-icon">
-
-                                    <i class="fa-solid fa-layer-group"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Categories Analyzed</p>
-
-                                    <h3 id="totalCategories">0</h3>
-
-                                    <span>Unique product categories</span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- BEST PERFORMING CATEGORY -->
-
-                            <div class="category-summary-card">
-
-                                <div class="category-summary-icon best-category-icon">
-
-                                    <i class="fa-solid fa-trophy"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Best Performing Category</p>
-
-                                    <h3 id="bestCategory">—</h3>
-
-                                    <span id="bestCategoryRevenue">
-                                        ₹0 revenue
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- LOWEST REVENUE CATEGORY -->
-
-                            <div class="category-summary-card">
-
-                                <div class="category-summary-icon weakest-category-icon">
-
-                                    <i class="fa-solid fa-chart-line"></i>
-
-                                </div>
-
-
-                                <div>
-
-                                    <p>Lowest Revenue Category</p>
-
-                                    <h3 id="weakestCategory">—</h3>
-
-                                    <span id="weakestCategoryRevenue">
-                                        ₹0 revenue
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================
-                             CATEGORY REVENUE CHART
-                        ================================== -->
-
-                        <div class="panel category-chart-panel">
-
-                            <div class="panel-heading">
-
-                                <div>
-
-                                    <h3>Revenue by Category</h3>
-
-                                    <p>
-                                        Share of total product revenue generated
-                                        by each category
-                                    </p>
-
-                                </div>
-
-
-                                <span class="panel-tag">
-                                    Revenue Distribution
-                                </span>
-
-                            </div>
-
-
-                            <div class="category-chart-container">
-
-                                <canvas id="categoryRevenueChart"></canvas>
-
-                            </div>
-
-                        </div>
-
-
-                        <!-- =================================
-                             CATEGORY SALES BREAKDOWN TABLE
-                        ================================== -->
-
-                        <div class="panel category-table-panel">
-
-                            <div class="panel-heading">
-
-                                <div>
-
-                                    <h3>Category Sales Breakdown</h3>
-
-                                    <p>
-                                        Compare revenue, units sold and
-                                        contribution percentage
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <div class="category-table-wrapper">
-
-                                <table class="category-performance-table">
-
-                                    <thead>
-
-                                        <tr>
-                                            <th>Category</th>
-                                            <th>Units Sold</th>
-                                            <th>Revenue</th>
-                                            <th>Contribution</th>
-                                        </tr>
-
-                                    </thead>
-
-
-                                    <tbody id="categoryPerformanceBody">
-                                        <!-- JavaScript will populate category data -->
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-
-                        </div>
-
-                    </section>
-
-
-                    <!-- =========================================
-                         REVENUE ANALYSIS DESTINATION
+                         1. REVENUE ANALYSIS SECTION
                     ========================================== -->
 
                     <div
@@ -678,13 +201,38 @@
                         class="revenue-analysis-content"
                     >
 
+                        <!-- REVENUE SECTION HEADING -->
 
-                        <!-- =================================
+                        <div class="panel-heading revenue-preview">
+
+                            <div>
+
+                                <h2>Revenue Analysis</h2>
+
+                                <p>
+                                    Monitor your revenue trends and compare
+                                    previous performance.
+                                </p>
+
+                            </div>
+
+
+                            <span class="panel-tag">
+
+                                <i class="fa-solid fa-chart-line"></i>
+
+                                Revenue
+
+                            </span>
+
+                        </div>
+
+
+                        <!-- =========================================
                              FILTER CONTROLS
-                        ================================== -->
+                        ========================================== -->
 
                         <div class="revenue-filters">
-
 
                             <!-- PERIOD SELECTOR -->
 
@@ -698,7 +246,6 @@
                                     Daily
                                 </button>
 
-
                                 <button
                                     class="period-btn"
                                     data-period="weekly"
@@ -706,7 +253,6 @@
                                 >
                                     Weekly
                                 </button>
-
 
                                 <button
                                     class="period-btn"
@@ -723,7 +269,6 @@
 
                             <div class="custom-date-filter">
 
-
                                 <div class="date-input-group">
 
                                     <label for="startDate">From</label>
@@ -734,7 +279,6 @@
                                     >
 
                                 </div>
-
 
                                 <div class="date-input-group">
 
@@ -747,17 +291,13 @@
 
                                 </div>
 
-
                                 <button
                                     id="applyDateFilter"
                                     class="apply-filter-btn"
                                     type="button"
                                 >
-
                                     <i class="fa-solid fa-filter"></i>
-
                                     Apply
-
                                 </button>
 
                             </div>
@@ -771,7 +311,6 @@
 
                         <div class="revenue-summary-grid">
 
-
                             <!-- TOTAL REVENUE -->
 
                             <div class="revenue-summary-card">
@@ -781,13 +320,10 @@
                                     <span>Total Revenue</span>
 
                                     <div class="revenue-icon">
-
                                         <i class="fa-solid fa-indian-rupee-sign"></i>
-
                                     </div>
 
                                 </div>
-
 
                                 <h3 id="totalRevenue">₹0</h3>
 
@@ -805,13 +341,10 @@
                                     <span>Previous Revenue</span>
 
                                     <div class="revenue-icon previous-icon">
-
                                         <i class="fa-solid fa-clock-rotate-left"></i>
-
                                     </div>
 
                                 </div>
-
 
                                 <h3 id="previousRevenue">₹0</h3>
 
@@ -829,13 +362,10 @@
                                     <span>Revenue Growth</span>
 
                                     <div class="revenue-icon growth-icon">
-
                                         <i class="fa-solid fa-arrow-trend-up"></i>
-
                                     </div>
 
                                 </div>
-
 
                                 <h3 id="revenueGrowth">0%</h3>
 
@@ -868,11 +398,8 @@
 
                             </div>
 
-
                             <div class="revenue-chart-container">
-
                                 <canvas id="revenueChart"></canvas>
-
                             </div>
 
                         </div>
@@ -884,17 +411,13 @@
 
                         <div class="revenue-high-low-grid">
 
-
                             <!-- HIGHEST REVENUE DAY -->
 
                             <div class="high-low-card highest-card">
 
                                 <div class="high-low-icon">
-
                                     <i class="fa-solid fa-arrow-trend-up"></i>
-
                                 </div>
-
 
                                 <div>
 
@@ -916,11 +439,8 @@
                             <div class="high-low-card lowest-card">
 
                                 <div class="high-low-icon">
-
                                     <i class="fa-solid fa-arrow-trend-down"></i>
-
                                 </div>
-
 
                                 <div>
 
@@ -939,6 +459,806 @@
                         </div>
 
                     </div>
+
+
+                    <!-- =========================================
+                         2. PRODUCT PERFORMANCE SECTION
+                    ========================================== -->
+
+                    <section
+                        class="product-performance-section"
+                        id="productPerformance"
+                    >
+
+                        <div class="reports-section-heading">
+
+                            <div>
+
+                                <h2>Product Performance</h2>
+
+                                <p>
+                                    Understand your best and slowest-selling products
+                                </p>
+
+                            </div>
+
+                            <span class="section-tag">
+                                Sales Insights
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </span>
+
+                        </div>
+
+
+                        <!-- PRODUCT SUMMARY CARDS -->
+
+                        <div class="product-summary-grid">
+
+                            <div class="product-summary-card">
+
+                                <div class="product-summary-icon">
+                                    <i class="fa-solid fa-box"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Total Units Sold</p>
+
+                                    <h3 id="totalUnitsSold">0</h3>
+
+                                    <span>Across all products</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="product-summary-card">
+
+                                <div class="product-summary-icon revenue-icon">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Product Revenue</p>
+
+                                    <h3 id="productTotalRevenue">₹0</h3>
+
+                                    <span>Revenue from products</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="product-summary-card">
+
+                                <div class="product-summary-icon">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Products Analyzed</p>
+
+                                    <h3 id="productsAnalyzed">0</h3>
+
+                                    <span>Unique products</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- TOP 10 SELLING PRODUCTS CHART -->
+
+                        <div class="panel product-chart-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Top 10 Selling Products</h3>
+
+                                    <p>
+                                        Products ranked by total units sold
+                                    </p>
+
+                                </div>
+
+                                <span class="panel-tag">
+                                    Best Performers
+                                </span>
+
+                            </div>
+
+                            <div class="product-chart-container">
+                                <canvas id="topProductsChart"></canvas>
+                            </div>
+
+                        </div>
+
+
+                        <!-- PRODUCT PERFORMANCE TABLE -->
+
+                        <div class="panel product-table-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Product Sales Breakdown</h3>
+
+                                    <p>
+                                        Units sold and revenue generated per product
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="product-table-wrapper">
+
+                                <table class="product-performance-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Product</th>
+                                            <th scope="col">Units Sold</th>
+                                            <th scope="col">Revenue Generated</th>
+                                            <th scope="col">Performance</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="productPerformanceBody">
+                                        <!-- JavaScript will populate product data -->
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- LEAST-SELLING PRODUCTS -->
+
+                        <div class="panel least-selling-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Least-Selling Products</h3>
+
+                                    <p>
+                                        Products with the lowest unit sales
+                                    </p>
+
+                                </div>
+
+                                <span class="panel-tag warning-tag">
+                                    Needs Attention
+                                </span>
+
+                            </div>
+
+                            <div
+                                class="least-selling-list"
+                                id="leastSellingProducts"
+                            >
+                                <!-- JavaScript will populate least-selling products -->
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =========================================
+                         3. CATEGORY ANALYSIS SECTION
+                    ========================================== -->
+
+                    <section
+                        class="category-analysis-section"
+                        id="categoryAnalysis"
+                    >
+
+                        <div class="reports-section-heading">
+
+                            <div>
+
+                                <h2>Category Analysis</h2>
+
+                                <p>
+                                    Understand revenue contribution and sales
+                                    across product categories
+                                </p>
+
+                            </div>
+
+                            <span class="section-tag">
+                                Category Insights
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </span>
+
+                        </div>
+
+
+                        <!-- CATEGORY SUMMARY CARDS -->
+
+                        <div class="category-summary-grid">
+
+                            <div class="category-summary-card">
+
+                                <div class="category-summary-icon">
+                                    <i class="fa-solid fa-layer-group"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Categories Analyzed</p>
+
+                                    <h3 id="totalCategories">0</h3>
+
+                                    <span>Unique product categories</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="category-summary-card">
+
+                                <div class="category-summary-icon best-category-icon">
+                                    <i class="fa-solid fa-trophy"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Best Performing Category</p>
+
+                                    <h3 id="bestCategory">—</h3>
+
+                                    <span id="bestCategoryRevenue">
+                                        ₹0 revenue
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="category-summary-card">
+
+                                <div class="category-summary-icon weakest-category-icon">
+                                    <i class="fa-solid fa-chart-line"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Lowest Revenue Category</p>
+
+                                    <h3 id="weakestCategory">—</h3>
+
+                                    <span id="weakestCategoryRevenue">
+                                        ₹0 revenue
+                                    </span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CATEGORY REVENUE CHART -->
+
+                        <div class="panel category-chart-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Revenue by Category</h3>
+
+                                    <p>
+                                        Share of total product revenue generated
+                                        by each category
+                                    </p>
+
+                                </div>
+
+                                <span class="panel-tag">
+                                    Revenue Distribution
+                                </span>
+
+                            </div>
+
+                            <div class="category-chart-container">
+                                <canvas id="categoryRevenueChart"></canvas>
+                            </div>
+
+                        </div>
+
+
+                        <!-- CATEGORY SALES BREAKDOWN TABLE -->
+
+                        <div class="panel category-table-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Category Sales Breakdown</h3>
+
+                                    <p>
+                                        Compare revenue, units sold and
+                                        contribution percentage
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="category-table-wrapper">
+
+                                <table class="category-performance-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Category</th>
+                                            <th scope="col">Units Sold</th>
+                                            <th scope="col">Revenue</th>
+                                            <th scope="col">Contribution</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="categoryPerformanceBody">
+                                        <!-- JavaScript will populate category data -->
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =========================================
+                         4. PAYMENT ANALYSIS SECTION
+                    ========================================== -->
+
+                    <section
+                        class="payment-analysis-section"
+                        id="paymentAnalysis"
+                    >
+
+                        <div class="reports-section-heading">
+
+                            <div>
+
+                                <h2>Payment Analysis</h2>
+
+                                <p>
+                                    Analyse transactions and understand revenue
+                                    contribution across different payment methods
+                                </p>
+
+                            </div>
+
+                            <span class="section-tag">
+                                Payment Insights
+                                <i class="fa-solid fa-wallet"></i>
+                            </span>
+
+                        </div>
+
+
+                        <!-- PAYMENT SUMMARY CARDS -->
+
+                        <div class="payment-summary-grid">
+
+                            <div class="payment-summary-card">
+
+                                <div class="payment-summary-icon cash-icon">
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Cash Revenue</p>
+
+                                    <h3 id="cashRevenue">₹0</h3>
+
+                                    <span id="cashContribution">0% contribution</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="payment-summary-card">
+
+                                <div class="payment-summary-icon upi-icon">
+                                    <i class="fa-solid fa-mobile-screen-button"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>UPI Revenue</p>
+
+                                    <h3 id="upiRevenue">₹0</h3>
+
+                                    <span id="upiContribution">0% contribution</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="payment-summary-card">
+
+                                <div class="payment-summary-icon card-icon">
+                                    <i class="fa-solid fa-credit-card"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Card Revenue</p>
+
+                                    <h3 id="cardRevenue">₹0</h3>
+
+                                    <span id="cardContribution">0% contribution</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- PAYMENT REVENUE CHART -->
+
+                        <div class="panel payment-chart-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Revenue by Payment Method</h3>
+
+                                    <p>
+                                        Compare the revenue generated through
+                                        different payment methods
+                                    </p>
+
+                                </div>
+
+                                <span class="panel-tag">
+                                    Payment Distribution
+                                </span>
+
+                            </div>
+
+                            <div class="payment-chart-container">
+                                <canvas id="paymentRevenueChart"></canvas>
+                            </div>
+
+                        </div>
+
+
+                        <!-- PAYMENT BREAKDOWN TABLE -->
+
+                        <div class="panel payment-table-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Payment Method Breakdown</h3>
+
+                                    <p>
+                                        Transaction count, revenue and contribution
+                                        for each payment method
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="payment-table-wrapper">
+
+                                <table class="payment-performance-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Payment Method</th>
+                                            <th scope="col">Transactions</th>
+                                            <th scope="col">Total Revenue</th>
+                                            <th scope="col">Contribution</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="paymentPerformanceBody">
+                                        <!-- JavaScript will populate payment data -->
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =========================================
+                         5. DETAILED SALES REPORT SECTION
+                    ========================================== -->
+
+                    <section
+                        class="detailed-sales-section"
+                        id="detailedSalesReport"
+                    >
+
+                        <div class="reports-section-heading">
+
+                            <div>
+
+                                <h2>Detailed Sales Report</h2>
+
+                                <p>
+                                    View completed transactions, invoice details
+                                    and customer payment information
+                                </p>
+
+                            </div>
+
+                            <span class="section-tag">
+                                Sales Records
+                                <i class="fa-solid fa-file-invoice"></i>
+                            </span>
+
+                        </div>
+
+
+                        <!-- SALES SUMMARY CARDS -->
+
+                        <div class="detailed-sales-summary-grid">
+
+                            <div class="detailed-sales-summary-card">
+
+                                <div class="detailed-sales-summary-icon">
+                                    <i class="fa-solid fa-receipt"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Completed Transactions</p>
+
+                                    <h3 id="completedTransactionCount">0</h3>
+
+                                    <span>Matching records</span>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="detailed-sales-summary-card">
+
+                                <div class="detailed-sales-summary-icon sales-total-icon">
+                                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                                </div>
+
+                                <div>
+
+                                    <p>Total Sales Amount</p>
+
+                                    <h3 id="detailedSalesTotal">₹0</h3>
+
+                                    <span>From completed transactions</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- SEARCH AND DATE FILTERS -->
+
+                        <div class="panel detailed-sales-filter-panel">
+
+                            <div class="detailed-sales-filter-heading">
+
+                                <div>
+
+                                    <h3>Find Transactions</h3>
+
+                                    <p>
+                                        Search invoices or filter sales by date
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="detailed-sales-filters">
+
+                                <!-- SEARCH TRANSACTIONS -->
+
+                                <div class="sales-search-group">
+
+                                    <label for="salesSearchInput">
+                                        Search Transactions
+                                    </label>
+
+                                    <div class="sales-search-input-wrapper">
+
+                                        <i class="fa-solid fa-magnifying-glass"></i>
+
+                                        <input
+                                            type="text"
+                                            id="salesSearchInput"
+                                            placeholder="Search invoice ID or customer..."
+                                        >
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- START DATE -->
+
+                                <div class="sales-date-group">
+
+                                    <label for="salesStartDate">
+                                        From Date
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="salesStartDate"
+                                    >
+
+                                </div>
+
+
+                                <!-- END DATE -->
+
+                                <div class="sales-date-group">
+
+                                    <label for="salesEndDate">
+                                        To Date
+                                    </label>
+
+                                    <input
+                                        type="date"
+                                        id="salesEndDate"
+                                    >
+
+                                </div>
+
+
+                                <!-- APPLY FILTER -->
+
+                                <button
+                                    type="button"
+                                    id="applySalesFilter"
+                                    class="apply-sales-filter-btn"
+                                >
+                                    <i class="fa-solid fa-filter"></i>
+                                    Apply
+                                </button>
+
+
+                                <!-- RESET FILTER -->
+
+                                <button
+                                    type="button"
+                                    id="resetSalesFilter"
+                                    class="reset-sales-filter-btn"
+                                >
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                    Reset
+                                </button>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- COMPLETED TRANSACTIONS TABLE -->
+
+                        <div class="panel detailed-sales-table-panel">
+
+                            <div class="panel-heading">
+
+                                <div>
+
+                                    <h3>Completed Sales Transactions</h3>
+
+                                    <p>
+                                        Invoice records with customer and
+                                        payment details
+                                    </p>
+
+                                </div>
+
+                                <span class="panel-tag">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    Completed Only
+                                </span>
+
+                            </div>
+
+
+                            <div class="detailed-sales-table-wrapper">
+
+                                <table class="detailed-sales-table">
+
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Invoice ID</th>
+                                            <th scope="col">Date</th>
+                                            <th scope="col">Customer</th>
+                                            <th scope="col">Payment Method</th>
+                                            <th scope="col">Total Amount</th>
+                                            <th scope="col">Status</th>
+                                        </tr>
+                                    </thead>
+
+                                    <tbody id="detailedSalesTableBody">
+                                        <!-- JavaScript will populate completed transactions -->
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+
+                            <!-- EMPTY STATE -->
+
+                            <div
+                                class="sales-empty-state"
+                                id="salesEmptyState"
+                                style="display: none;"
+                            >
+
+                                <i class="fa-solid fa-file-circle-xmark"></i>
+
+                                <h3>No Transactions Found</h3>
+
+                                <p>
+                                    Try changing your search term or
+                                    selected date range.
+                                </p>
+
+                            </div>
+
+
+                            <!-- TABLE FOOTER -->
+
+                            <div class="detailed-sales-table-footer">
+
+                                <span id="salesRecordCount">
+                                    Showing 0 transactions
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
 
                 </section>
 
