@@ -42,95 +42,81 @@ def reports():
     return render_template("reports.html")
 
 
+@app.route("/suppliers")
+def suppliers():
+    return render_template("suppliers.html")
+
+
 if __name__ == '__main__':
     app.run(debug=True)
 
 
-# 2. What should the Reports page contain?
-# The Reports page should provide deeper analysis rather than repeating the same dashboard cards.
+# 1. Supplier Management Dashboard
+# At the top, we should have four summary cards:
+# Total Suppliers
+# 24
+# All registered suppliers
+
+# Active Suppliers
+# 19
+# Currently supplying products
+
+# Inactive Suppliers
+# 5
+# Not currently supplying
+
+# Total Products Supplied
+# 86
+# Across all suppliers
+
+
+# Illustrative figures for the proposed interface, not actual store data.
+# 
+# 2. Supplier List
+# This will be the main section, with a searchable table.
+# Supplier	Category	Phone	Products	Status
+# FreshFarm Ltd.	Vegetables	98765XXXXX	12	Active
+# DairyFresh Co.	Dairy	98765XXXXX	8	Active
+# GrainWorld	Grains	98765XXXXX	15	Active
+# DailyNeeds	FMCG	98765XXXXX	10	Inactive
+
+# Each supplier should have:
+# - View details
+# - Edit supplier
+# - Delete supplier (with confirmation)
+# - Active/Inactive status
 
 
 
+# 3. Add New Supplier
+# A button called + Add Supplier should open a form containing:
+# Field	Purpose
+# Supplier Name	Business/person name
+# Contact Person	Main representative
+# Phone Number	Contact details
+# Email	Business email
+# Address	Supplier address
+# Product Category	Dairy, Vegetables, Grains, etc.
+# Status	Active or Inactive
 
+# 4. Supplier Details Page / View
+# When we click a supplier, we should see:
+# - Supplier contact information
+# - Products supplied
+# - Total products supplied
+# - Purchase history (later, when backend is connected)
+# - Total purchase value (later)
+# 5. Important future functionality
+# Eventually, we should connect Suppliers with Products and Inventory.
 
+# For example:
+# Supplier: FreshFarm Ltd.
+# Provides vegetables
+# Products
 
+# Tomatoes · Potatoes · Onions
 
+# Inventory
+# Stock quantities get updated when purchases are recorded
 
-
-
-# 1. Revenue Analysis
-# - Daily, weekly and monthly revenue
-# - Custom date range
-# - Previous-period comparison
-# - Highest and lowest revenue days
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 2. Product Performance
-# - Top 10 selling products
-# - Least-selling products
-# - Units sold
-# - Revenue generated per product
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 3. Category Analysis
-# - Revenue by category
-# - Units sold by category
-# - Category contribution percentage
-# - Best and weakest categories
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 4. Payment Analysis
-# - Cash, UPI and card transactions
-# - Payment-wise revenue
-# - Payment method contribution
-
-
-
-
-
-
-
-
-
-
-
-
-
-# 5. Detailed Sales Report
-# - All completed transactions
-# - Invoice ID and date
-# - Customer and payment details
-# - Search and date filters
+# This will make the project much more realistic.

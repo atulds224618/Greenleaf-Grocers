@@ -1,0 +1,370 @@
+
+/* =========================================
+   GREENLEAF GROCERS
+   GLOBAL NOTIFICATION STYLES
+========================================= */
+
+
+/* ==========================================
+   1. TOAST CONTAINER
+========================================== */
+
+.gl-toast-container {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10000;
+
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    width: min(360px, calc(100% - 32px));
+
+    pointer-events: none;
+}
+
+
+/* ==========================================
+   2. TOAST NOTIFICATION
+========================================== */
+
+.gl-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px;
+
+    background: #ffffff;
+    border: 1px solid #e2ece6;
+    border-radius: 16px;
+
+    box-shadow: 0 12px 35px rgba(9, 47, 43, 0.14);
+
+    pointer-events: auto;
+
+    animation: glToastIn 0.25s ease;
+}
+
+
+/* ==========================================
+   3. TOAST ICON
+========================================== */
+
+.gl-toast-icon {
+    width: 34px;
+    height: 34px;
+
+    flex-shrink: 0;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 50%;
+
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.gl-toast.success .gl-toast-icon {
+    color: #187563;
+    background: #e2f5ed;
+}
+
+.gl-toast.error .gl-toast-icon {
+    color: #c0392b;
+    background: #fdebea;
+}
+
+.gl-toast.warning .gl-toast-icon {
+    color: #a66b0a;
+    background: #fff3d9;
+}
+
+
+/* ==========================================
+   4. TOAST CONTENT
+========================================== */
+
+.gl-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.gl-toast-title {
+    margin: 0 0 4px;
+
+    color: #193b33;
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.gl-toast-message {
+    margin: 0;
+
+    color: #758b82;
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+
+/* ==========================================
+   5. TOAST CLOSE BUTTON
+========================================== */
+
+.gl-toast-close {
+    border: 0;
+    padding: 0;
+
+    background: transparent;
+
+    color: #758b82;
+
+    font-size: 20px;
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.gl-toast-close:hover {
+    color: #193b33;
+}
+
+
+/* ==========================================
+   6. CONFIRMATION OVERLAY
+========================================== */
+
+.gl-confirm-overlay {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10001;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(9, 47, 43, 0.48);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+
+/* ==========================================
+   7. CONFIRMATION MODAL
+========================================== */
+
+.gl-confirm-modal {
+    width: min(420px, 100%);
+
+    padding: 28px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2ece6;
+    border-radius: 22px;
+
+    box-shadow: 0 24px 70px rgba(9, 47, 43, 0.22);
+
+    animation: glModalIn 0.2s ease;
+}
+
+
+/* ==========================================
+   8. CONFIRMATION ICON
+========================================== */
+
+.gl-confirm-icon {
+    width: 52px;
+    height: 52px;
+
+    display: grid;
+    place-items: center;
+
+    margin-bottom: 18px;
+
+    border-radius: 16px;
+
+    background: #fdebea;
+    color: #c0392b;
+
+    font-size: 24px;
+}
+
+
+/* ==========================================
+   9. CONFIRMATION TEXT
+========================================== */
+
+.gl-confirm-title {
+    margin: 0 0 9px;
+
+    color: #193b33;
+
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.gl-confirm-message {
+    margin: 0;
+
+    color: #758b82;
+
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   10. CONFIRMATION ACTIONS
+========================================== */
+
+.gl-confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 26px;
+}
+
+
+/* ==========================================
+   11. CONFIRMATION BUTTONS
+========================================== */
+
+.gl-confirm-btn {
+    padding: 11px 19px;
+
+    border: 0;
+    border-radius: 10px;
+
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.gl-confirm-btn:hover {
+    transform: translateY(-1px);
+}
+
+
+/* Cancel button */
+
+.gl-confirm-cancel {
+    background: #edf5f1;
+    color: #193b33;
+}
+
+.gl-confirm-cancel:hover {
+    background: #e2ece6;
+}
+
+
+/* Delete button */
+
+.gl-confirm-delete {
+    background: #c0392b;
+    color: #ffffff;
+}
+
+.gl-confirm-delete:hover {
+    background: #a93226;
+}
+
+
+/* ==========================================
+   12. KEYBOARD FOCUS
+========================================== */
+
+.gl-confirm-btn:focus-visible,
+.gl-toast-close:focus-visible {
+    outline: 3px solid #79d8b6;
+    outline-offset: 3px;
+}
+
+
+/* ==========================================
+   13. ANIMATIONS
+========================================== */
+
+@keyframes glToastIn {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes glModalIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* ==========================================
+   14. RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 480px) {
+
+    .gl-toast-container {
+        top: 12px;
+        right: 12px;
+    }
+
+    .gl-confirm-modal {
+        padding: 22px;
+    }
+
+    .gl-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .gl-confirm-btn {
+        width: 100%;
+    }
+
+}
+
+
+/* ==========================================
+   15. REDUCED MOTION
+========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .gl-toast,
+    .gl-confirm-modal {
+        animation: none;
+    }
+
+    .gl-confirm-btn {
+        transition: none;
+    }
+
+}

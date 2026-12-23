@@ -1,0 +1,903 @@
+
+/* =========================================
+   GREENLEAF GROCERS
+   SUPPLIERS PAGE STYLES
+
+   Theme: Emerald Glass
+   Shared Theme: dashboard.css
+========================================= */
+
+
+/* =========================================
+   1. SUPPLIER SUMMARY CARDS
+========================================= */
+
+.supplier-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.supplier-summary-card {
+    min-width: 0;
+}
+
+
+/* =========================================
+   2. SUPPLIER DIRECTORY
+========================================= */
+
+.supplier-directory {
+    width: 100%;
+    margin-top: 30px;
+}
+
+.supplier-directory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.directory-heading h2 {
+    color: var(--text-main);
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.directory-heading p {
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+
+/* =========================================
+   3. ADD SUPPLIER BUTTON
+========================================= */
+
+.add-supplier-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 19px;
+
+    border: none;
+    border-radius: 11px;
+
+    background: linear-gradient(
+        135deg,
+        var(--green-700),
+        var(--green-600)
+    );
+
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+
+    transition: 0.25s ease;
+}
+
+.add-supplier-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+.add-supplier-btn:active {
+    transform: translateY(0);
+}
+
+
+/* =========================================
+   4. SEARCH TOOLBAR
+========================================= */
+
+.supplier-toolbar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.supplier-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    width: 100%;
+    max-width: 420px;
+
+    padding: 13px 16px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: var(--shadow-sm);
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.supplier-search:focus-within {
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(53, 173, 141, 0.12);
+}
+
+.supplier-search i {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.supplier-search input {
+    width: 100%;
+    min-width: 0;
+
+    border: none;
+    outline: none;
+    background: transparent;
+
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 13px;
+}
+
+.supplier-search input::placeholder {
+    color: var(--text-muted);
+}
+
+
+/* =========================================
+   5. SUPPLIER TABLE PANEL
+========================================= */
+
+.supplier-table-panel {
+    width: 100%;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    padding: 22px;
+
+    box-shadow: var(--shadow-sm);
+}
+
+.supplier-table-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 20px;
+}
+
+.supplier-table-heading h3 {
+    color: var(--text-main);
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.supplier-table-heading span {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   6. SUPPLIER TABLE
+========================================= */
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.supplier-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.supplier-table thead {
+    background: var(--surface-soft);
+}
+
+.supplier-table th {
+    padding: 15px 13px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 800;
+
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.supplier-table td {
+    padding: 17px 13px;
+
+    color: var(--text-main);
+    font-size: 13px;
+
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.supplier-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.supplier-table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.supplier-table tbody tr:hover {
+    background: var(--surface-soft);
+}
+
+
+/* =========================================
+   7. SUPPLIER NAME AND AVATAR
+========================================= */
+
+.supplier-name-cell {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.supplier-name-cell strong {
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.supplier-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    border-radius: 10px;
+
+    background: var(--surface-mint);
+    color: var(--green-700);
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+
+/* =========================================
+   8. SUPPLIER STATUS BADGES
+========================================= */
+
+.supplier-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 11px;
+    border-radius: 20px;
+
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.active-status {
+    background: #e7f6ed;
+    color: #218653;
+}
+
+.inactive-status {
+    background: #fff1e8;
+    color: #c47735;
+}
+
+
+/* =========================================
+   9. SUPPLIER ACTION BUTTONS
+========================================= */
+
+.supplier-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    background: var(--surface);
+    color: var(--text-muted);
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.view-btn:hover {
+    background: #eaf4fb;
+    color: var(--blue);
+    border-color: #c9e0ef;
+}
+
+.edit-btn:hover {
+    background: var(--surface-mint);
+    color: var(--green-700);
+    border-color: var(--mint-400);
+}
+
+.delete-btn:hover {
+    background: #fff0f0;
+    color: var(--danger);
+    border-color: #f2caca;
+}
+
+
+/* =========================================
+   10. EMPTY SEARCH RESULTS
+========================================= */
+
+.empty-suppliers {
+    padding: 35px !important;
+    text-align: center;
+    color: var(--text-muted) !important;
+}
+
+.empty-suppliers i {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.empty-suppliers p {
+    font-size: 13px;
+}
+
+
+/* =========================================
+   11. MODAL OVERLAY
+========================================= */
+
+.supplier-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    display: none;
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(9, 47, 43, 0.55);
+
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.supplier-modal-overlay.show {
+    display: flex;
+}
+
+
+/* =========================================
+   12. MODAL CONTAINER
+========================================= */
+
+.supplier-modal {
+    width: 100%;
+    max-width: 520px;
+
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+
+    padding: 26px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+
+    box-shadow: var(--shadow-lg);
+
+    animation: supplierModalAppear 0.25s ease;
+}
+
+@keyframes supplierModalAppear {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =========================================
+   13. MODAL HEADER
+========================================= */
+
+.supplier-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.supplier-modal-header h2 {
+    color: var(--text-main);
+    font-size: 21px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.supplier-modal-header p {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.modal-close-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 9px;
+
+    background: var(--surface-soft);
+    color: var(--text-muted);
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.modal-close-btn:hover {
+    background: #fff0f0;
+    color: var(--danger);
+}
+
+
+/* =========================================
+   14. MODAL SUPPLIER PROFILE
+========================================= */
+
+.supplier-modal-profile {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 23px 0;
+}
+
+.supplier-modal-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+
+    border-radius: 15px;
+
+    background: var(--surface-mint);
+    color: var(--green-700);
+
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.supplier-modal-identity {
+    min-width: 0;
+}
+
+.supplier-modal-identity h3 {
+    color: var(--text-main);
+    font-size: 17px;
+    font-weight: 800;
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   15. SUPPLIER DETAILS GRID
+========================================= */
+
+.supplier-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.supplier-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 16px;
+
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.detail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.detail-label i {
+    color: var(--green-600);
+}
+
+.supplier-detail-item strong {
+    color: var(--text-main);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.supplier-address-item {
+    grid-column: 1 / -1;
+}
+
+
+/* =========================================
+   16. MODAL FOOTER
+========================================= */
+
+.supplier-modal-footer {
+    display: flex;
+    justify-content: flex-end;
+
+    margin-top: 22px;
+    padding-top: 18px;
+
+    border-top: 1px solid var(--border);
+}
+
+.modal-done-btn {
+    padding: 11px 25px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--green-700);
+    color: white;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.modal-done-btn:hover {
+    background: var(--green-800);
+}
+
+
+/* =========================================
+   17. EDIT AND ADD SUPPLIER MODALS
+========================================= */
+
+.edit-supplier-modal {
+    max-width: 560px;
+}
+
+.add-supplier-modal {
+    max-width: 560px;
+}
+
+
+/* =========================================
+   18. SUPPLIER FORMS
+========================================= */
+
+/* Two-column layout for Add and Edit forms */
+
+.edit-supplier-modal form,
+.add-supplier-modal form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 0;
+}
+
+/* Individual form groups */
+
+.supplier-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    min-width: 0;
+    margin-top: 17px;
+}
+
+.supplier-form-group label {
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Form inputs, dropdowns and textareas */
+
+.supplier-form-group input,
+.supplier-form-group select,
+.supplier-form-group textarea {
+    width: 100%;
+    min-width: 0;
+
+    padding: 12px 13px;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--surface-soft);
+    color: var(--text-main);
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.supplier-form-group input::placeholder,
+.supplier-form-group textarea::placeholder {
+    color: var(--text-muted);
+}
+
+/* Textarea */
+
+.supplier-form-group textarea {
+    min-height: 85px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+/* Focus states */
+
+.supplier-form-group input:focus,
+.supplier-form-group select:focus,
+.supplier-form-group textarea:focus {
+    border-color: var(--green-500);
+    box-shadow: 0 0 0 3px rgba(53, 173, 141, 0.12);
+}
+
+/* Full-width form fields */
+
+.supplier-form-full-width {
+    grid-column: 1 / -1;
+}
+
+/* Form action buttons */
+
+.supplier-form-actions {
+    grid-column: 1 / -1;
+
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    margin-top: 25px;
+    padding-top: 20px;
+
+    border-top: 1px solid var(--border);
+}
+
+.cancel-edit-btn,
+.save-supplier-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 11px 18px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.cancel-edit-btn {
+    background: var(--surface-soft);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+
+.cancel-edit-btn:hover {
+    background: var(--border);
+    color: var(--text-main);
+}
+
+.save-supplier-btn {
+    background: var(--green-700);
+    color: white;
+    border: none;
+}
+
+.save-supplier-btn:hover {
+    background: var(--green-800);
+}
+
+
+/* =========================================
+   19. DISABLED STATES
+========================================= */
+
+.add-supplier-btn:disabled,
+.action-btn:disabled,
+.modal-done-btn:disabled,
+.cancel-edit-btn:disabled,
+.save-supplier-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* =========================================
+   20. KEYBOARD FOCUS STATES
+========================================= */
+
+.add-supplier-btn:focus-visible,
+.action-btn:focus-visible,
+.modal-close-btn:focus-visible,
+.modal-done-btn:focus-visible,
+.cancel-edit-btn:focus-visible,
+.save-supplier-btn:focus-visible {
+    outline: 3px solid var(--mint-400);
+    outline-offset: 3px;
+}
+
+
+/* =========================================
+   21. RESPONSIVE DESIGN
+========================================= */
+
+/* Tablets and small laptops */
+
+@media (max-width: 1100px) {
+    .supplier-summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+
+/* Mobile devices */
+
+@media (max-width: 750px) {
+    .supplier-directory-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .add-supplier-btn {
+        width: 100%;
+    }
+
+    .supplier-search {
+        max-width: 100%;
+    }
+
+    .supplier-table-panel {
+        padding: 15px;
+    }
+
+    .supplier-table {
+        min-width: 750px;
+    }
+}
+
+
+/* Small mobile devices */
+
+@media (max-width: 600px) {
+    .edit-supplier-modal form,
+    .add-supplier-modal form {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-form-full-width,
+    .supplier-form-actions {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .supplier-summary-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .directory-heading h2 {
+        font-size: 20px;
+    }
+
+    .supplier-table-heading h3 {
+        font-size: 15px;
+    }
+
+    .supplier-modal {
+        padding: 19px;
+    }
+
+    .supplier-details-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-address-item {
+        grid-column: auto;
+    }
+
+    .supplier-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .cancel-edit-btn,
+    .save-supplier-btn {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   22. REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+    .supplier-modal,
+    .add-supplier-btn,
+    .action-btn,
+    .modal-done-btn,
+    .modal-close-btn,
+    .supplier-table tbody tr {
+        animation: none;
+        transition: none;
+    }
+}

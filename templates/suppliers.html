@@ -1,0 +1,987 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Suppliers | GreenLeaf Grocers</title>
+
+    <!-- Shared Dashboard Theme -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Suppliers Page Styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/suppliers.css') }}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- =========================================
+             SHARED SIDEBAR
+        ========================================= -->
+
+        {% include 'sidebar.html' %}
+
+
+        <!-- =========================================
+             MAIN CONTENT
+        ========================================= -->
+
+        <main class="main-content">
+
+
+            <!-- =========================================
+                 TOPBAR
+            ========================================= -->
+
+            <header class="topbar">
+
+                <div class="topbar-heading">
+
+                    <div>
+
+                        <a href="{{ url_for('dashboard') }}"
+                           class="page-title-link">
+
+                            <h1>Suppliers</h1>
+
+                        </a>
+
+                        <p class="page-subtitle">
+                            <span class="subtitle-dot"></span>
+                            Manage your suppliers and product relationships.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADMIN PROFILE -->
+
+                <div class="topbar-user">
+
+                    <div class="user-avatar">A</div>
+
+                    <div>
+                        <strong>Admin</strong>
+                        <small>Administrator</small>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+
+            <!-- =========================================
+                 SUPPLIER SUMMARY CARDS
+            ========================================= -->
+
+            <section class="supplier-summary-grid"
+                     aria-label="Supplier statistics">
+
+                <div class="summary-card supplier-summary-card">
+
+                    <p>Total Suppliers</p>
+
+                    <h2 id="totalSuppliers">0</h2>
+
+                    <span class="card-note">
+                        All registered suppliers
+                    </span>
+
+                </div>
+
+
+                <div class="summary-card supplier-summary-card">
+
+                    <p>Active Suppliers</p>
+
+                    <h2 id="activeSuppliers">0</h2>
+
+                    <span class="card-note">
+                        Currently supplying products
+                    </span>
+
+                </div>
+
+
+                <div class="summary-card supplier-summary-card warning-card">
+
+                    <p>Inactive Suppliers</p>
+
+                    <h2 id="inactiveSuppliers">0</h2>
+
+                    <span class="card-note">
+                        Not currently supplying
+                    </span>
+
+                </div>
+
+
+                <div class="summary-card supplier-summary-card">
+
+                    <p>Total Products Supplied</p>
+
+                    <h2 id="totalProductsSupplied">0</h2>
+
+                    <span class="card-note">
+                        Across all suppliers
+                    </span>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =========================================
+                 SUPPLIER DIRECTORY
+            ========================================= -->
+
+            <section class="supplier-directory">
+
+                <div class="supplier-directory-header">
+
+                    <div class="directory-heading">
+
+                        <h2>Supplier Directory</h2>
+
+                        <p>
+                            Manage and monitor all your registered suppliers.
+                        </p>
+
+                    </div>
+
+
+                    <!-- ADD SUPPLIER BUTTON -->
+
+                    <button
+                        type="button"
+                        class="add-supplier-btn"
+                        id="addSupplierBtn"
+                        aria-label="Add a new supplier">
+
+                        <i class="fa-solid fa-plus"
+                           aria-hidden="true"></i>
+
+                        Add Supplier
+
+                    </button>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     SEARCH AND FILTERS
+                ========================================= -->
+
+                <div class="supplier-toolbar">
+
+                    <div class="supplier-search">
+
+                        <i class="fa-solid fa-magnifying-glass"
+                           aria-hidden="true"></i>
+
+                        <input
+                            type="search"
+                            id="supplierSearch"
+                            placeholder="Search suppliers by name or category..."
+                            aria-label="Search suppliers"
+                            autocomplete="off"
+                        >
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =========================================
+                     SUPPLIER TABLE
+                ========================================= -->
+
+                <div class="supplier-table-panel">
+
+                    <div class="supplier-table-heading">
+
+                        <h3>All Suppliers</h3>
+
+                        <span id="supplierCount" aria-live="polite">
+                            0 Suppliers
+                        </span>
+
+                    </div>
+
+
+                    <div class="table-wrapper">
+
+                        <table class="supplier-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th scope="col">Supplier</th>
+
+                                    <th scope="col">Category</th>
+
+                                    <th scope="col">Phone</th>
+
+                                    <th scope="col">Products</th>
+
+                                    <th scope="col">Status</th>
+
+                                    <th scope="col">Actions</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody id="supplierTableBody">
+
+                                <!-- Supplier records generated using JavaScript -->
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =========================================
+                 SUPPLIER DETAILS MODAL
+            ========================================= -->
+
+            <div
+                class="supplier-modal-overlay"
+                id="supplierDetailsModal"
+                aria-hidden="true"
+            >
+
+                <div
+                    class="supplier-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="supplierModalTitle"
+                >
+
+                    <!-- MODAL HEADER -->
+
+                    <div class="supplier-modal-header">
+
+                        <div>
+
+                            <h2 id="supplierModalTitle">
+                                Supplier Details
+                            </h2>
+
+                            <p>
+                                Complete information about this supplier.
+                            </p>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="modal-close-btn"
+                            id="closeSupplierModal"
+                            aria-label="Close supplier details"
+                        >
+
+                            <i class="fa-solid fa-xmark"
+                               aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+
+
+                    <!-- SUPPLIER PROFILE -->
+
+                    <div class="supplier-modal-profile">
+
+                        <div
+                            class="supplier-modal-avatar"
+                            id="modalSupplierAvatar"
+                            aria-hidden="true"
+                        >
+                            F
+                        </div>
+
+
+                        <div class="supplier-modal-identity">
+
+                            <h3 id="modalSupplierName">
+                                FreshFarm Ltd.
+                            </h3>
+
+                            <span
+                                id="modalSupplierStatus"
+                                class="supplier-status active-status"
+                            >
+                                Active
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- SUPPLIER INFORMATION -->
+
+                    <div class="supplier-details-grid">
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-hashtag"
+                                   aria-hidden="true"></i>
+                                Supplier ID
+                            </span>
+
+                            <strong id="modalSupplierId">
+                                SUP-001
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-user"
+                                   aria-hidden="true"></i>
+                                Contact Person
+                            </span>
+
+                            <strong id="modalSupplierContactPerson">
+                                Rahul Sharma
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-layer-group"
+                                   aria-hidden="true"></i>
+                                Product Category
+                            </span>
+
+                            <strong id="modalSupplierCategory">
+                                Vegetables
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-phone"
+                                   aria-hidden="true"></i>
+                                Phone Number
+                            </span>
+
+                            <strong id="modalSupplierPhone">
+                                98765XXXXX
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-envelope"
+                                   aria-hidden="true"></i>
+                                Email Address
+                            </span>
+
+                            <strong id="modalSupplierEmail">
+                                supplier@example.com
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-box"
+                                   aria-hidden="true"></i>
+                                Products Supplied
+                            </span>
+
+                            <strong id="modalSupplierProducts">
+                                12
+                            </strong>
+
+                        </div>
+
+
+                        <div class="supplier-detail-item supplier-address-item">
+
+                            <span class="detail-label">
+                                <i class="fa-solid fa-location-dot"
+                                   aria-hidden="true"></i>
+                                Address
+                            </span>
+
+                            <strong id="modalSupplierAddress">
+                                Solan, Himachal Pradesh
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- MODAL FOOTER -->
+
+                    <div class="supplier-modal-footer">
+
+                        <button
+                            type="button"
+                            class="modal-done-btn"
+                            id="doneSupplierModal"
+                        >
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================================
+                 EDIT SUPPLIER MODAL
+            ========================================= -->
+
+            <div
+                class="supplier-modal-overlay"
+                id="editSupplierModal"
+                aria-hidden="true"
+            >
+
+                <div
+                    class="supplier-modal edit-supplier-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="editSupplierTitle"
+                >
+
+                    <!-- MODAL HEADER -->
+
+                    <div class="supplier-modal-header">
+
+                        <div>
+
+                            <h2 id="editSupplierTitle">
+                                Edit Supplier
+                            </h2>
+
+                            <p>
+                                Update the supplier's information.
+                            </p>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="modal-close-btn"
+                            id="closeEditSupplierModal"
+                            aria-label="Close edit supplier form"
+                        >
+
+                            <i class="fa-solid fa-xmark"
+                               aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+
+
+                    <!-- EDIT SUPPLIER FORM -->
+
+                    <form id="editSupplierForm">
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierName">
+                                Supplier Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="editSupplierName"
+                                name="supplierName"
+                                placeholder="Enter supplier name"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierContactPerson">
+                                Contact Person
+                            </label>
+
+                            <input
+                                type="text"
+                                id="editSupplierContactPerson"
+                                name="contactPerson"
+                                placeholder="Enter contact person's name"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierPhone">
+                                Phone Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="editSupplierPhone"
+                                name="phone"
+                                placeholder="Enter phone number"
+                                maxlength="20"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierEmail">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                id="editSupplierEmail"
+                                name="email"
+                                placeholder="Enter business email"
+                                maxlength="120"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group supplier-form-full-width">
+
+                            <label for="editSupplierAddress">
+                                Supplier Address
+                            </label>
+
+                            <textarea
+                                id="editSupplierAddress"
+                                name="address"
+                                placeholder="Enter supplier address"
+                                rows="3"
+                                maxlength="300"
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierCategory">
+                                Product Category
+                            </label>
+
+                            <select
+                                id="editSupplierCategory"
+                                name="category"
+                                required
+                            >
+
+                                <option value="Dairy">Dairy</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Grains">Grains</option>
+                                <option value="FMCG">FMCG</option>
+                                <option value="Beverages">Beverages</option>
+                                <option value="Bakery">Bakery</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierStatus">
+                                Supplier Status
+                            </label>
+
+                            <select
+                                id="editSupplierStatus"
+                                name="status"
+                                required
+                            >
+
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="editSupplierProducts">
+                                Products Supplied
+                            </label>
+
+                            <input
+                                type="number"
+                                id="editSupplierProducts"
+                                name="products"
+                                min="0"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <!-- FORM ACTIONS -->
+
+                        <div class="supplier-form-actions supplier-form-full-width">
+
+                            <button
+                                type="button"
+                                class="cancel-edit-btn"
+                                id="cancelEditSupplier"
+                            >
+                                Cancel
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                class="save-supplier-btn"
+                            >
+
+                                <i class="fa-solid fa-check"
+                                   aria-hidden="true"></i>
+
+                                Save Changes
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- =========================================
+                 ADD SUPPLIER MODAL
+            ========================================= -->
+
+            <div
+                class="supplier-modal-overlay"
+                id="addSupplierModal"
+                aria-hidden="true"
+            >
+
+                <div
+                    class="supplier-modal edit-supplier-modal add-supplier-modal"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="addSupplierTitle"
+                >
+
+                    <!-- MODAL HEADER -->
+
+                    <div class="supplier-modal-header">
+
+                        <div>
+
+                            <h2 id="addSupplierTitle">
+                                Add New Supplier
+                            </h2>
+
+                            <p>
+                                Register a new supplier in GreenLeaf Grocers.
+                            </p>
+
+                        </div>
+
+
+                        <button
+                            type="button"
+                            class="modal-close-btn"
+                            id="closeAddSupplierModal"
+                            aria-label="Close add supplier form"
+                        >
+
+                            <i class="fa-solid fa-xmark"
+                               aria-hidden="true"></i>
+
+                        </button>
+
+                    </div>
+
+
+
+                    <!-- ADD SUPPLIER FORM -->
+
+                    <form id="addSupplierForm">
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierName">
+                                Supplier Name
+                            </label>
+
+                            <input
+                                type="text"
+                                id="addSupplierName"
+                                name="supplierName"
+                                placeholder="Enter business or supplier name"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierContactPerson">
+                                Contact Person
+                            </label>
+
+                            <input
+                                type="text"
+                                id="addSupplierContactPerson"
+                                name="contactPerson"
+                                placeholder="Enter main representative's name"
+                                maxlength="100"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierPhone">
+                                Phone Number
+                            </label>
+
+                            <input
+                                type="tel"
+                                id="addSupplierPhone"
+                                name="phone"
+                                placeholder="Enter contact number"
+                                maxlength="20"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierEmail">
+                                Email Address
+                            </label>
+
+                            <input
+                                type="email"
+                                id="addSupplierEmail"
+                                name="email"
+                                placeholder="Enter business email address"
+                                maxlength="120"
+                                required
+                            >
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group supplier-form-full-width">
+
+                            <label for="addSupplierAddress">
+                                Supplier Address
+                            </label>
+
+                            <textarea
+                                id="addSupplierAddress"
+                                name="address"
+                                placeholder="Enter complete supplier address"
+                                rows="3"
+                                maxlength="300"
+                                required
+                            ></textarea>
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierCategory">
+                                Product Category
+                            </label>
+
+                            <select
+                                id="addSupplierCategory"
+                                name="category"
+                                required
+                            >
+
+                                <option value="" disabled selected>
+                                    Select product category
+                                </option>
+
+                                <option value="Dairy">Dairy</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Grains">Grains</option>
+                                <option value="FMCG">FMCG</option>
+                                <option value="Beverages">Beverages</option>
+                                <option value="Bakery">Bakery</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <div class="supplier-form-group">
+
+                            <label for="addSupplierStatus">
+                                Supplier Status
+                            </label>
+
+                            <select
+                                id="addSupplierStatus"
+                                name="status"
+                                required
+                            >
+
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+
+                            </select>
+
+                        </div>
+
+
+
+                        <!-- FORM ACTIONS -->
+
+                        <div class="supplier-form-actions supplier-form-full-width">
+
+                            <button
+                                type="button"
+                                class="cancel-edit-btn"
+                                id="cancelAddSupplier"
+                            >
+                                Cancel
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                class="save-supplier-btn"
+                            >
+
+                                <i class="fa-solid fa-plus"
+                                   aria-hidden="true"></i>
+
+                                Add Supplier
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+        </main>
+
+    </div>
+
+
+
+    <!-- =========================================
+         SUPPLIERS JAVASCRIPT
+    ========================================= -->
+
+    <script src="{{ url_for('static', filename='js/suppliers.js') }}"></script>
+
+</body>
+
+</html>
