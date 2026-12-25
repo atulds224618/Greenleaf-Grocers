@@ -67,9 +67,58 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
+    /* =========================================
+       2. NOTIFICATION SYSTEM
+    ========================================= */
+
+    const notifications = window.GreenLeafNotifications;
+
+
+    // Display toast notifications
+    function showSupplierToast(type, title, message) {
+
+        if (
+            notifications &&
+            typeof notifications.showToast === "function"
+        ) {
+
+            notifications.showToast(type, title, message);
+
+        } else {
+
+            console.error(
+                "GreenLeaf Notifications: showToast() is unavailable."
+            );
+
+        }
+
+    }
+
+
+    // Display confirmation dialog
+    function showSupplierConfirm(title, message) {
+
+        if (
+            notifications &&
+            typeof notifications.showConfirm === "function"
+        ) {
+
+            return notifications.showConfirm(title, message);
+
+        }
+
+        console.error(
+            "GreenLeaf Notifications: showConfirm() is unavailable."
+        );
+
+        return Promise.resolve(false);
+
+    }
+
+
 
     /* =========================================
-       2. SUPPLIER MOCK DATA
+       3. SUPPLIER MOCK DATA
     ========================================= */
 
     let suppliers = [
@@ -83,6 +132,12 @@ document.addEventListener("DOMContentLoaded", function () {
             email: "freshfarm@example.com",
             address: "Solan, Himachal Pradesh",
             products: 12,
+            productItems: [
+                "Fresh Tomatoes",
+                "Potatoes",
+                "Onions",
+                "Green Peas"
+            ],
             status: "Active"
         },
 
@@ -95,6 +150,12 @@ document.addEventListener("DOMContentLoaded", function () {
             email: "dairyfresh@example.com",
             address: "Shimla, Himachal Pradesh",
             products: 8,
+            productItems: [
+                "Full Cream Milk",
+                "Fresh Paneer",
+                "Butter",
+                "Cheese"
+            ],
             status: "Active"
         },
 
@@ -107,6 +168,12 @@ document.addEventListener("DOMContentLoaded", function () {
             email: "grainworld@example.com",
             address: "Chandigarh, India",
             products: 15,
+            productItems: [
+                "Basmati Rice",
+                "Wheat Flour",
+                "Toor Dal",
+                "Chana Dal"
+            ],
             status: "Active"
         },
 
@@ -119,6 +186,12 @@ document.addEventListener("DOMContentLoaded", function () {
             email: "dailyneeds@example.com",
             address: "Baddi, Himachal Pradesh",
             products: 10,
+            productItems: [
+                "Bathing Soap",
+                "Dishwashing Liquid",
+                "Laundry Detergent",
+                "Toothpaste"
+            ],
             status: "Inactive"
         }
 
@@ -127,7 +200,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       3. HELPER FUNCTIONS
+       4. HELPER FUNCTIONS
     ========================================= */
 
 
@@ -230,7 +303,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       4. UPDATE SUMMARY CARDS
+       5. UPDATE SUMMARY CARDS
     ========================================= */
 
     function updateSummaryCards() {
@@ -269,7 +342,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       5. DISPLAY SUPPLIER TABLE
+       6. DISPLAY SUPPLIER TABLE
     ========================================= */
 
     function displaySuppliers(supplierList) {
@@ -386,7 +459,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       6. SEARCH SUPPLIERS
+       7. SEARCH SUPPLIERS
     ========================================= */
 
     function searchSuppliers() {
@@ -425,7 +498,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       7. ADD SUPPLIER FUNCTIONALITY
+       8. ADD SUPPLIER FUNCTIONALITY
     ========================================= */
 
 
@@ -524,7 +597,12 @@ document.addEventListener("DOMContentLoaded", function () {
             !["Active", "Inactive"].includes(status)
         ) {
 
-            alert("Please fill in all supplier details correctly.");
+            showSupplierToast(
+                "warning",
+                "Missing Information",
+                "Please fill in all supplier details correctly."
+            );
+
             return;
 
         }
@@ -533,7 +611,12 @@ document.addEventListener("DOMContentLoaded", function () {
         // Validate email
         if (!isValidEmail(email)) {
 
-            alert("Please enter a valid email address.");
+            showSupplierToast(
+                "error",
+                "Invalid Email",
+                "Please enter a valid email address."
+            );
+
             emailInput.focus();
             return;
 
@@ -543,7 +626,12 @@ document.addEventListener("DOMContentLoaded", function () {
         // Validate phone
         if (!isValidPhone(phone)) {
 
-            alert("Please enter a valid phone number containing 10 to 15 digits.");
+            showSupplierToast(
+                "error",
+                "Invalid Phone Number",
+                "Please enter a valid phone number containing 10 to 15 digits."
+            );
+
             phoneInput.focus();
             return;
 
@@ -561,6 +649,7 @@ document.addEventListener("DOMContentLoaded", function () {
             address: address,
             category: category,
             products: 0,
+            productItems: [],
             status: status
 
         };
@@ -579,7 +668,12 @@ document.addEventListener("DOMContentLoaded", function () {
         closeAddSupplier();
 
 
-        console.log("New supplier added successfully:", newSupplier);
+        // Success notification
+        showSupplierToast(
+            "success",
+            "Supplier Added",
+            `${newSupplier.name} has been added successfully.`
+        );
 
     }
 
@@ -617,8 +711,81 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       8. SUPPLIER DETAILS MODAL
+       9. SUPPLIER DETAILS MODAL
     ========================================= */
+
+
+    // Display supplier's mock product list
+    function displaySupplierProducts(supplier) {
+
+        const productsList = document.getElementById(
+            "modalSupplierProductsList"
+        );
+
+        const productCount = document.getElementById(
+            "modalSupplierProductCount"
+        );
+
+        const emptyMessage = document.getElementById(
+            "emptySupplierProducts"
+        );
+
+
+        if (!productsList || !productCount || !emptyMessage) {
+
+            console.error("Supplier product section elements are missing.");
+            return;
+
+        }
+
+
+        const productItems = supplier.productItems || [];
+
+
+        // Clear previous supplier products
+        productsList.innerHTML = "";
+
+
+        // Update displayed sample product count
+        productCount.textContent =
+            `${productItems.length} Sample ${productItems.length === 1 ? "Product" : "Products"}`;
+
+
+        // Handle empty product list
+        if (productItems.length === 0) {
+
+            emptyMessage.hidden = false;
+            return;
+
+        }
+
+
+        emptyMessage.hidden = true;
+
+
+        // Generate product items
+        productItems.forEach(function (productName) {
+
+            const productItem = document.createElement("div");
+
+            productItem.className = "supplier-product-item";
+
+            productItem.innerHTML = `
+                <div class="supplier-product-icon">
+                    <i class="fa-solid fa-box"></i>
+                </div>
+
+                <span class="supplier-product-name">
+                    ${escapeHTML(productName)}
+                </span>
+            `;
+
+            productsList.appendChild(productItem);
+
+        });
+
+    }
+
 
 
     // Open Supplier Details Modal
@@ -692,6 +859,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
+        // Display supplier's mock products
+        displaySupplierProducts(supplier);
+
+
         previousFocusedElement = document.activeElement;
 
         showModal(supplierDetailsModal);
@@ -719,7 +890,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       9. EDIT SUPPLIER FUNCTIONALITY
+       10. EDIT SUPPLIER FUNCTIONALITY
     ========================================= */
 
 
@@ -874,7 +1045,12 @@ document.addEventListener("DOMContentLoaded", function () {
             !["Active", "Inactive"].includes(updatedStatus)
         ) {
 
-            alert("Please enter valid supplier information.");
+            showSupplierToast(
+                "warning",
+                "Invalid Information",
+                "Please enter valid supplier information."
+            );
+
             return;
 
         }
@@ -883,7 +1059,12 @@ document.addEventListener("DOMContentLoaded", function () {
         // Validate email
         if (!isValidEmail(updatedEmail)) {
 
-            alert("Please enter a valid email address.");
+            showSupplierToast(
+                "error",
+                "Invalid Email",
+                "Please enter a valid email address."
+            );
+
             emailInput.focus();
             return;
 
@@ -893,7 +1074,12 @@ document.addEventListener("DOMContentLoaded", function () {
         // Validate phone
         if (!isValidPhone(updatedPhone)) {
 
-            alert("Please enter a valid phone number containing 10 to 15 digits.");
+            showSupplierToast(
+                "error",
+                "Invalid Phone Number",
+                "Please enter a valid phone number containing 10 to 15 digits."
+            );
+
             phoneInput.focus();
             return;
 
@@ -919,7 +1105,12 @@ document.addEventListener("DOMContentLoaded", function () {
         closeEditSupplier();
 
 
-        console.log("Supplier updated successfully:", supplier.id);
+        // Success notification
+        showSupplierToast(
+            "success",
+            "Supplier Updated",
+            `${supplier.name} has been updated successfully.`
+        );
 
     }
 
@@ -968,10 +1159,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       10. DELETE SUPPLIER FUNCTIONALITY
+       11. DELETE SUPPLIER FUNCTIONALITY
     ========================================= */
 
-    function deleteSupplier(supplierId) {
+    async function deleteSupplier(supplierId) {
 
         const supplier = suppliers.find(function (item) {
             return item.id === supplierId;
@@ -981,31 +1172,41 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!supplier) return;
 
 
-        const confirmation = confirm(
-            `Are you sure you want to delete "${supplier.name}"?`
+        // Show custom confirmation dialog
+        const confirmation = await showSupplierConfirm(
+            "Delete Supplier?",
+            `Are you sure you want to delete "${supplier.name}"? This action cannot be undone.`
         );
 
 
+        // Stop if user cancels
         if (!confirmation) return;
 
 
+        // Remove supplier
         suppliers = suppliers.filter(function (item) {
             return item.id !== supplierId;
         });
 
 
+        // Refresh directory and summary
         searchSuppliers();
         updateSummaryCards();
 
 
-        console.log("Supplier deleted successfully:", supplierId);
+        // Success notification
+        showSupplierToast(
+            "success",
+            "Supplier Deleted",
+            `${supplier.name} has been deleted successfully.`
+        );
 
     }
 
 
 
     /* =========================================
-       11. SUPPLIER TABLE ACTION HANDLING
+       12. SUPPLIER TABLE ACTION HANDLING
     ========================================= */
 
     supplierTableBody.addEventListener("click", function (event) {
@@ -1050,7 +1251,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       12. SUPPLIER DETAILS MODAL EVENTS
+       13. SUPPLIER DETAILS MODAL EVENTS
     ========================================= */
 
     if (closeSupplierModal) {
@@ -1086,7 +1287,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       13. ESCAPE KEY HANDLING
+       14. ESCAPE KEY HANDLING
     ========================================= */
 
     document.addEventListener("keydown", function (event) {
@@ -1126,7 +1327,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       14. INITIALIZE SUPPLIER DIRECTORY
+       15. INITIALIZE SUPPLIER DIRECTORY
     ========================================= */
 
     displaySuppliers(suppliers);

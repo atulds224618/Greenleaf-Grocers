@@ -579,9 +579,186 @@
     grid-column: 1 / -1;
 }
 
+/* =========================================
+   16. PRODUCTS SUPPLIED SECTION
+========================================= */
+
+.supplier-products-section,
+.supplier-purchase-section {
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.supplier-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.supplier-section-heading h3 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.supplier-section-heading h3 i {
+    color: var(--green-600);
+    font-size: 14px;
+}
+
+.supplier-section-heading span {
+    padding: 5px 9px;
+    border-radius: 20px;
+
+    background: var(--surface-mint);
+    color: var(--green-700);
+
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* Products list */
+
+.supplier-products-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.supplier-product-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 0;
+    padding: 11px;
+
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    transition: 0.2s ease;
+}
+
+.supplier-product-item:hover {
+    border-color: var(--mint-400);
+    background: var(--surface-mint);
+}
+
+.supplier-product-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+
+    border-radius: 9px;
+
+    background: var(--surface-mint);
+    color: var(--green-700);
+
+    font-size: 13px;
+}
+
+.supplier-product-name {
+    min-width: 0;
+
+    color: var(--text-main);
+    font-size: 11px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+}
+
+/* Empty products message */
+
+.supplier-products-empty {
+    padding: 16px;
+
+    background: var(--surface-soft);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+
+    color: var(--text-muted);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.supplier-products-empty[hidden] {
+    display: none;
+}
+
 
 /* =========================================
-   16. MODAL FOOTER
+   17. PURCHASE HISTORY SECTION
+========================================= */
+
+.supplier-future-feature {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+
+    padding: 14px;
+
+    background: var(--surface-soft);
+    border: 1px dashed var(--border);
+    border-radius: 11px;
+}
+
+.supplier-future-feature > i {
+    margin-top: 2px;
+
+    color: var(--green-600);
+    font-size: 15px;
+}
+
+.supplier-future-feature p {
+    color: var(--text-muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.supplier-purchase-value {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 12px;
+    padding: 14px;
+
+    background: var(--surface-mint);
+    border: 1px solid var(--mint-400);
+    border-radius: 10px;
+}
+
+.supplier-purchase-value span {
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.supplier-purchase-value strong {
+    color: var(--green-700);
+    font-size: 11px;
+    text-align: right;
+}
+
+
+/* =========================================
+   18. MODAL FOOTER
 ========================================= */
 
 .supplier-modal-footer {
@@ -616,7 +793,7 @@
 
 
 /* =========================================
-   17. EDIT AND ADD SUPPLIER MODALS
+   19. EDIT AND ADD SUPPLIER MODALS
 ========================================= */
 
 .edit-supplier-modal {
@@ -629,7 +806,7 @@
 
 
 /* =========================================
-   18. SUPPLIER FORMS
+   20. SUPPLIER FORMS
 ========================================= */
 
 /* Two-column layout for Add and Edit forms */
@@ -767,7 +944,7 @@
 
 
 /* =========================================
-   19. DISABLED STATES
+   21. DISABLED STATES
 ========================================= */
 
 .add-supplier-btn:disabled,
@@ -782,7 +959,7 @@
 
 
 /* =========================================
-   20. KEYBOARD FOCUS STATES
+   22. KEYBOARD FOCUS STATES
 ========================================= */
 
 .add-supplier-btn:focus-visible,
@@ -797,7 +974,7 @@
 
 
 /* =========================================
-   21. RESPONSIVE DESIGN
+   23. RESPONSIVE DESIGN
 ========================================= */
 
 /* Tablets and small laptops */
@@ -883,11 +1060,24 @@
     .save-supplier-btn {
         width: 100%;
     }
+
+    .supplier-products-list {
+        grid-template-columns: 1fr;
+    }
+
+    .supplier-purchase-value {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .supplier-purchase-value strong {
+        text-align: left;
+    }
 }
 
 
 /* =========================================
-   22. REDUCED MOTION ACCESSIBILITY
+   24. REDUCED MOTION ACCESSIBILITY
 ========================================= */
 
 @media (prefers-reduced-motion: reduce) {

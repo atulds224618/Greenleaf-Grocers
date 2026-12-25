@@ -82,6 +82,11 @@
     background: #fff3d9;
 }
 
+.gl-toast.info .gl-toast-icon {
+    color: #2875a7;
+    background: #e6f2fb;
+}
+
 
 /* ==========================================
    4. TOAST CONTENT
@@ -108,6 +113,8 @@
 
     font-size: 12px;
     line-height: 1.5;
+
+    overflow-wrap: anywhere;
 }
 
 
@@ -116,6 +123,8 @@
 ========================================== */
 
 .gl-toast-close {
+    flex-shrink: 0;
+
     border: 0;
     padding: 0;
 
@@ -194,10 +203,11 @@
 
     border-radius: 16px;
 
-    background: #fdebea;
-    color: #c0392b;
+    background: #e2f5ed;
+    color: #187563;
 
     font-size: 24px;
+    font-weight: 700;
 }
 
 
@@ -254,11 +264,16 @@
 
     transition:
         background 0.2s ease,
-        transform 0.2s ease;
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .gl-confirm-btn:hover {
     transform: translateY(-1px);
+}
+
+.gl-confirm-btn:active {
+    transform: translateY(0);
 }
 
 
@@ -274,14 +289,26 @@
 }
 
 
-/* Delete button */
+/* Primary confirmation button */
 
-.gl-confirm-delete {
+.gl-confirm-primary {
+    background: #187563;
+    color: #ffffff;
+}
+
+.gl-confirm-primary:hover {
+    background: #125e50;
+}
+
+
+/* Danger confirmation button */
+
+.gl-confirm-danger {
     background: #c0392b;
     color: #ffffff;
 }
 
-.gl-confirm-delete:hover {
+.gl-confirm-danger:hover {
     background: #a93226;
 }
 
@@ -335,6 +362,8 @@
     .gl-toast-container {
         top: 12px;
         right: 12px;
+
+        width: calc(100% - 24px);
     }
 
     .gl-confirm-modal {
@@ -363,7 +392,8 @@
         animation: none;
     }
 
-    .gl-confirm-btn {
+    .gl-confirm-btn,
+    .gl-toast-close {
         transition: none;
     }
 

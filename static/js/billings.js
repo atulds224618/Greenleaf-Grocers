@@ -1,4 +1,3 @@
-
 /* =========================================
    GREENLEAF GROCERS
    BILLING PAGE JAVASCRIPT
@@ -77,6 +76,24 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedCategory = "All";
     let invoiceCounter = 1;
     let saleCompleted = false;
+
+
+    /* =========================================
+       1.1 INITIALIZE NOTIFICATION SYSTEM
+    ========================================= */
+
+    const notifications = window.GreenLeafNotifications;
+
+    if (
+        !notifications ||
+        typeof notifications.showToast !== "function" ||
+        typeof notifications.showConfirm !== "function"
+    ) {
+        console.error(
+            "GreenLeaf notification system not found. Check script loading order."
+        );
+        return;
+    }
 
 
     /* =========================================
@@ -461,7 +478,13 @@ document.addEventListener("DOMContentLoaded", function () {
     function addToCart(card) {
 
         if (saleCompleted) {
-            alert("Please start a new sale first.");
+
+            notifications.showToast(
+                "warning",
+                "Sale Already Completed",
+                "Please start a new sale before adding more products."
+            );
+
             return;
         }
 
@@ -479,7 +502,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (currentQuantity >= productStock) {
 
-            alert("Maximum available stock reached for " + productName);
+            notifications.showToast(
+                "warning",
+                "Stock Limit Reached",
+                "Maximum available stock reached for " + productName + "."
+            );
 
             return;
 
@@ -571,7 +598,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
             } else {
 
-                alert("Maximum available stock reached.");
+                notifications.showToast(
+                    "warning",
+                    "Stock Limit Reached",
+                    "Maximum available stock reached for " + item.name + "."
+                );
 
             }
 
@@ -587,6 +618,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             cart.delete(productId);
 
+            notifications.showToast(
+                "success",
+                "Product Removed",
+                item.name + " has been removed from the cart."
+            );
+
         }
 
         renderCart();
@@ -598,14 +635,15 @@ document.addEventListener("DOMContentLoaded", function () {
        16. CLEAR ENTIRE CART
     ========================================= */
 
-    clearCartButton.addEventListener("click", function () {
+    clearCartButton.addEventListener("click", async function () {
 
         if (cart.size === 0 || saleCompleted) {
             return;
         }
 
-        const confirmClear = confirm(
-            "Are you sure you want to clear the entire cart?"
+        const confirmClear = await notifications.showConfirm(
+            "Clear Entire Cart",
+            "Are you sure you want to clear all products from the cart?"
         );
 
         if (!confirmClear) {
@@ -615,6 +653,12 @@ document.addEventListener("DOMContentLoaded", function () {
         cart.clear();
 
         renderCart();
+
+        notifications.showToast(
+            "success",
+            "Cart Cleared",
+            "All products have been removed from the cart."
+        );
 
     });
 
@@ -671,7 +715,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (phone !== "" && !/^\d{10}$/.test(phone)) {
 
-            alert("Please enter a valid 10-digit customer phone number.");
+            notifications.showToast(
+                "error",
+                "Invalid Phone Number",
+                "Please enter a valid 10-digit customer phone number."
+            );
 
             customerPhone.focus();
 
@@ -788,7 +836,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-
     /* =========================================
        23. OPEN & CLOSE INVOICE MODAL
     ========================================= */
@@ -843,8 +890,6 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-
-
     /* =========================================
        24. PREVIEW INVOICE
     ========================================= */
@@ -853,7 +898,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (cart.size === 0) {
 
-            alert("Please add products before previewing the invoice.");
+            notifications.showToast(
+                "warning",
+                "Cart Is Empty",
+                "Please add products before previewing the invoice."
+            );
+
             return;
 
         }
@@ -872,10 +922,16 @@ document.addEventListener("DOMContentLoaded", function () {
        25. COMPLETE SALE
     ========================================= */
 
-    completeSaleButton.addEventListener("click", function () {
+    completeSaleButton.addEventListener("click", async function () {
 
         if (cart.size === 0) {
-            alert("Please add products before completing the sale.");
+
+            notifications.showToast(
+                "warning",
+                "Cart Is Empty",
+                "Please add products before completing the sale."
+            );
+
             return;
         }
 
@@ -887,11 +943,17 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const confirmation = confirm(
+        const confirmation = await notifications.showConfirm(
+            "Complete Sale",
             "Are you sure you want to complete this sale?"
         );
 
         if (!confirmation) {
+            return;
+        }
+
+        // Prevent another sale from being completed
+        if (saleCompleted) {
             return;
         }
 
@@ -905,10 +967,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         invoiceCounter++;
 
-        alert(
-            "Demo sale completed successfully!\n\n" +
-            "This is a frontend demonstration. " +
-            "The sale has not yet been saved to the database or deducted from inventory."
+        notifications.showToast(
+            "success",
+            "Demo Sale Completed",
+            "Invoice generated successfully. This sale has not been saved to the database or deducted from inventory."
         );
 
     });
@@ -929,12 +991,13 @@ document.addEventListener("DOMContentLoaded", function () {
        27. START A NEW SALE
     ========================================= */
 
-    newSaleButton.addEventListener("click", function () {
+    newSaleButton.addEventListener("click", async function () {
 
         if (cart.size > 0 && !saleCompleted) {
 
-            const confirmation = confirm(
-                "Start a new sale? The current unsaved bill will be cleared."
+            const confirmation = await notifications.showConfirm(
+                "Start New Sale",
+                "The current unsaved bill will be cleared. Do you want to continue?"
             );
 
             if (!confirmation) {
@@ -976,6 +1039,12 @@ document.addEventListener("DOMContentLoaded", function () {
         closeInvoice();
 
         renderCart();
+
+        notifications.showToast(
+            "success",
+            "New Sale Started",
+            "The billing page is ready for a new sale."
+        );
 
     });
 

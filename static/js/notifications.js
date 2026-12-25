@@ -4,34 +4,52 @@
    GLOBAL NOTIFICATION SYSTEM
 ========================================= */
 
-document.addEventListener("DOMContentLoaded", function () {
+(function () {
 
-    // ==========================================
-    // 1. CREATE TOAST CONTAINER
-    // ==========================================
+    "use strict";
 
-    const container = document.createElement("div");
-
-    container.className = "gl-toast-container";
-    container.setAttribute("aria-live", "polite");
-    container.setAttribute("aria-atomic", "false");
-
-    document.body.appendChild(container);
+    let toastContainer = null;
+    let confirmationOpen = false;
 
 
-    // ==========================================
-    // 2. SHOW TOAST NOTIFICATION
-    // ==========================================
+    /* ==========================================
+       1. INITIALIZE TOAST CONTAINER
+    ========================================== */
+
+    function initializeNotifications() {
+
+        if (toastContainer) {
+            return;
+        }
+
+        toastContainer = document.createElement("div");
+
+        toastContainer.className = "gl-toast-container";
+        toastContainer.setAttribute("aria-live", "polite");
+        toastContainer.setAttribute("aria-atomic", "false");
+
+        document.body.appendChild(toastContainer);
+
+    }
+
+
+    /* ==========================================
+       2. SHOW TOAST NOTIFICATION
+    ========================================== */
 
     function showToast(type, title, message) {
+
+        initializeNotifications();
 
         const icons = {
             success: "✓",
             error: "!",
-            warning: "!"
+            warning: "!",
+            info: "i"
         };
 
         const toast = document.createElement("div");
+
         toast.className = `gl-toast ${type}`;
 
         const icon = document.createElement("div");
@@ -50,32 +68,60 @@ document.addEventListener("DOMContentLoaded", function () {
         description.textContent = message;
 
         const closeButton = document.createElement("button");
+
         closeButton.className = "gl-toast-close";
         closeButton.type = "button";
         closeButton.textContent = "×";
-        closeButton.setAttribute("aria-label", "Close notification");
+
+        closeButton.setAttribute(
+            "aria-label",
+            "Close notification"
+        );
 
         content.append(heading, description);
         toast.append(icon, content, closeButton);
 
-        container.appendChild(toast);
+        toastContainer.appendChild(toast);
 
         let timeout = setTimeout(removeToast, 4000);
 
         function removeToast() {
+
             clearTimeout(timeout);
+
             toast.remove();
+
         }
 
         closeButton.addEventListener("click", removeToast);
+
     }
 
 
-    // ==========================================
-    // 3. CUSTOM CONFIRMATION MODAL
-    // ==========================================
+    /* ==========================================
+       3. CUSTOM CONFIRMATION MODAL
+    ========================================== */
 
-    function showConfirm(title, message) {
+    function showConfirm(title, message, options = {}) {
+
+        if (confirmationOpen) {
+            return Promise.resolve(false);
+        }
+
+        confirmationOpen = true;
+
+        initializeNotifications();
+
+        const settings = {
+
+            confirmText: options.confirmText || "Confirm",
+
+            confirmClass:
+                options.confirmClass || "gl-confirm-primary",
+
+            icon: options.icon || "?"
+
+        };
 
         return new Promise(function (resolve) {
 
@@ -87,91 +133,202 @@ document.addEventListener("DOMContentLoaded", function () {
 
             modal.setAttribute("role", "alertdialog");
             modal.setAttribute("aria-modal", "true");
+            modal.setAttribute("aria-labelledby", "glConfirmTitle");
+            modal.setAttribute("aria-describedby", "glConfirmMessage");
 
             const icon = document.createElement("div");
             icon.className = "gl-confirm-icon";
-            icon.textContent = "⌫";
+            icon.textContent = settings.icon;
 
             const heading = document.createElement("h2");
             heading.className = "gl-confirm-title";
+            heading.id = "glConfirmTitle";
             heading.textContent = title;
 
             const description = document.createElement("p");
             description.className = "gl-confirm-message";
+            description.id = "glConfirmMessage";
             description.textContent = message;
 
             const actions = document.createElement("div");
             actions.className = "gl-confirm-actions";
 
             const cancelButton = document.createElement("button");
+
             cancelButton.className =
                 "gl-confirm-btn gl-confirm-cancel";
+
             cancelButton.type = "button";
             cancelButton.textContent = "Cancel";
 
             const confirmButton = document.createElement("button");
+
             confirmButton.className =
-                "gl-confirm-btn gl-confirm-delete";
+                `gl-confirm-btn ${settings.confirmClass}`;
+
             confirmButton.type = "button";
-            confirmButton.textContent = "Delete";
+            confirmButton.textContent = settings.confirmText;
 
             actions.append(cancelButton, confirmButton);
 
-            modal.append(icon, heading, description, actions);
+            modal.append(
+                icon,
+                heading,
+                description,
+                actions
+            );
 
             overlay.appendChild(modal);
 
             document.body.appendChild(overlay);
 
+
+            /* ==================================
+               FINISH CONFIRMATION
+            ================================== */
+
+            let finished = false;
+
             function finish(result) {
 
-                document.removeEventListener("keydown", handleKeydown);
+                if (finished) {
+                    return;
+                }
+
+                finished = true;
+
+                document.removeEventListener(
+                    "keydown",
+                    handleKeydown
+                );
 
                 overlay.remove();
 
+                confirmationOpen = false;
+
                 resolve(result);
+
             }
+
+
+            /* ==================================
+               KEYBOARD CONTROLS
+            ================================== */
 
             function handleKeydown(event) {
 
                 if (event.key === "Escape") {
+
+                    event.preventDefault();
+
                     finish(false);
+
+                    return;
+
+                }
+
+                if (event.key === "Tab") {
+
+                    if (
+                        event.shiftKey &&
+                        document.activeElement === cancelButton
+                    ) {
+
+                        event.preventDefault();
+                        confirmButton.focus();
+
+                    } else if (
+                        !event.shiftKey &&
+                        document.activeElement === confirmButton
+                    ) {
+
+                        event.preventDefault();
+                        cancelButton.focus();
+
+                    }
+
                 }
 
             }
 
+
+            /* ==================================
+               BUTTON EVENTS
+            ================================== */
+
             cancelButton.addEventListener("click", function () {
+
                 finish(false);
+
             });
 
             confirmButton.addEventListener("click", function () {
+
                 finish(true);
+
             });
+
+
+            /* ==================================
+               OUTSIDE CLICK
+            ================================== */
 
             overlay.addEventListener("click", function (event) {
 
                 if (event.target === overlay) {
+
                     finish(false);
+
                 }
 
             });
 
-            document.addEventListener("keydown", handleKeydown);
 
-            confirmButton.focus();
+            /* ==================================
+               INITIALIZE MODAL
+            ================================== */
+
+            document.addEventListener(
+                "keydown",
+                handleKeydown
+            );
+
+            cancelButton.focus();
 
         });
 
     }
 
 
-    // ==========================================
-    // 4. MAKE FUNCTIONS AVAILABLE GLOBALLY
-    // ==========================================
+    /* ==========================================
+       4. EXPOSE GLOBAL API
+    ========================================== */
 
     window.GreenLeafNotifications = {
-        showToast,
-        showConfirm
+
+        showToast: showToast,
+
+        showConfirm: showConfirm
+
     };
 
-});
+
+    /* ==========================================
+       5. INITIALIZE AFTER DOM LOAD
+    ========================================== */
+
+    if (document.readyState === "loading") {
+
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeNotifications,
+            { once: true }
+        );
+
+    } else {
+
+        initializeNotifications();
+
+    }
+
+})();

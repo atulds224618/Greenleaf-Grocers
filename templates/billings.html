@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
@@ -26,6 +25,11 @@
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
+
+    <!-- Global Notification Styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/notifications.css') }}">
+
 </head>
 
 <body>
@@ -631,7 +635,6 @@
                 <h2 id="invoiceModalTitle">Invoice Preview</h2>
             </div>
 
-            <!-- CLOSE BUTTON -->
             <button class="modal-close"
                     id="closeInvoiceModal"
                     type="button"
@@ -764,7 +767,12 @@
 </div>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="{{ url_for('static', filename='js/billings.js') }}"></script>
+
+<!-- Global Notifications: MUST LOAD FIRST -->
+<script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+
+<!-- Billing Page JavaScript -->
+<script src="{{ url_for('static', filename='js/billings.js') }}" defer></script>
 
 </body>
 </html>
