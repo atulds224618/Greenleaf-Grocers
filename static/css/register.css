@@ -968,3 +968,32 @@ select:focus-visible {
     }
 
 }
+
+
+/* =========================================
+   FLASH MESSAGES
+========================================= */
+
+.flash-messages {
+    margin-bottom: 20px;
+}
+
+.flash-message {
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 10px;
+}
+
+.flash-message.error {
+    background: #fdecec;
+    color: #b42318;
+    border: 1px solid #f5c2c0;
+}
+
+.flash-message.success {
+    background: #e8f7ed;
+    color: #176b39;
+    border: 1px solid #b7e1c4;
+}

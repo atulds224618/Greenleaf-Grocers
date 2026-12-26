@@ -41,7 +41,6 @@
                 <span>GreenLeaf</span>
             </a>
 
-
             <div class="brand-content">
 
                 <span class="brand-eyebrow">
@@ -59,7 +58,6 @@
                     your business with GreenLeaf.
                 </p>
 
-
                 <div class="brand-benefits">
 
                     <div class="brand-benefit">
@@ -70,7 +68,6 @@
                         </div>
                     </div>
 
-
                     <div class="brand-benefit">
                         <span class="benefit-icon">✓</span>
                         <div>
@@ -78,7 +75,6 @@
                             <p>Make everyday sales easier to manage.</p>
                         </div>
                     </div>
-
 
                     <div class="brand-benefit">
                         <span class="benefit-icon">✓</span>
@@ -92,14 +88,12 @@
 
             </div>
 
-
             <div class="brand-footer">
                 <span class="footer-status-dot"></span>
                 A better way to manage your store.
             </div>
 
         </section>
-
 
 
         <!-- =====================================
@@ -127,6 +121,31 @@
                 </div>
 
 
+                <!-- =====================================
+                     FLASH MESSAGES
+                ====================================== -->
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+
+                    {% if messages %}
+
+                        <div class="flash-messages" role="status" aria-live="polite">
+
+                            {% for category, message in messages %}
+
+                                <div class="flash-message {{ category }}">
+                                    {{ message }}
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                {% endwith %}
+
+
                 <div class="form-heading">
 
                     <span class="form-eyebrow">
@@ -143,13 +162,14 @@
                 </div>
 
 
-
-                <!-- REGISTRATION FORM -->
+                <!-- =====================================
+                     REGISTRATION FORM
+                ====================================== -->
 
                 <form class="register-form"
                       id="registerForm"
                       method="POST"
-                      action="/register">
+                      action="{{ url_for('register') }}">
 
 
                     <!-- STORE INFORMATION -->
@@ -258,7 +278,6 @@
                     </div>
 
 
-
                     <!-- OWNER INFORMATION -->
 
                     <div class="form-section-heading owner-heading">
@@ -326,7 +345,6 @@
                         </div>
 
                     </div>
-
 
 
                     <!-- ACCOUNT SECURITY -->
@@ -407,7 +425,6 @@
                     </div>
 
 
-
                     <!-- TERMS AND CONDITIONS -->
 
                     <div class="terms-row">
@@ -432,7 +449,6 @@
                         </label>
 
                     </div>
-
 
 
                     <!-- SUBMIT BUTTON -->
@@ -461,7 +477,6 @@
         </section>
 
     </main>
-
 
 
     <!-- =====================================
@@ -497,7 +512,6 @@
             });
 
         });
-
 
 
         // Confirm that both passwords match

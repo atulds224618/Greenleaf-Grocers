@@ -1,4 +1,3 @@
-
 <!-- SIDEBAR -->
 <aside class="sidebar">
 
@@ -44,11 +43,14 @@
 
     </nav>
 
+    <!-- SIDEBAR BOTTOM -->
     <div class="sidebar-bottom">
-        <a href="/login" class="nav-link">
+
+        <a href="{{ url_for('logout') }}" class="nav-link">
             <i class="fa-solid fa-right-from-bracket nav-icon"></i>
             <span class="nav-text">Logout</span>
         </a>
+
     </div>
 
 </aside>
