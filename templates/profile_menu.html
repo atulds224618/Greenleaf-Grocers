@@ -1,0 +1,67 @@
+
+<!-- PROFILE MENU -->
+<div class="topbar-user profile-menu" id="profileMenu">
+
+    <!-- Profile trigger -->
+    <button type="button"
+            class="profile-trigger"
+            id="profileTrigger"
+            aria-expanded="false"
+            aria-controls="profileDropdown">
+
+        <div class="user-avatar">
+            {{ session.get('full_name', 'U')[0] | upper }}
+        </div>
+
+        <div class="profile-user-details">
+            <strong>{{ session.get('full_name', 'User') }}</strong>
+            <small>Store Owner</small>
+        </div>
+
+        <i class="fa-solid fa-chevron-down profile-arrow"></i>
+
+    </button>
+
+    <!-- Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown" hidden>
+
+        <!-- User information -->
+        <div class="dropdown-user-info">
+            <strong>{{ session.get('full_name', 'User') }}</strong>
+            <small>@{{ session.get('username', '') }}</small>
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- My Account -->
+        <a href="{{ url_for('my_account') }}" class="dropdown-link">
+            <i class="fa-solid fa-user"></i>
+            <span>My Account</span>
+        </a>
+
+        <!-- Store Information -->
+        <a href="{{ url_for('store_information') }}" class="dropdown-link">
+            <i class="fa-solid fa-store"></i>
+            <span>Store Information</span>
+        </a>
+
+        <!-- Account Settings -->
+        <a href="{{ url_for('account_settings') }}" class="dropdown-link">
+            <i class="fa-solid fa-gear"></i>
+            <span>Account Settings</span>
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Logout -->
+        <a href="{{ url_for('logout') }}"
+           class="dropdown-link logout-option">
+
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+
+        </a>
+
+    </div>
+
+</div>

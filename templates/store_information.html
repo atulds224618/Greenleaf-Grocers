@@ -1,0 +1,333 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Store Information | GreenLeaf</title>
+
+    <!-- Dashboard styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Store Information styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/store_information.css') }}">
+
+    <!-- Profile menu styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- =====================================
+             SIDEBAR
+        ====================================== -->
+
+        {% include 'sidebar.html' %}
+
+
+        <!-- =====================================
+             MAIN CONTENT
+        ====================================== -->
+
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <div>
+                        <h2>Store Information</h2>
+                        <p>View your registered store details.</p>
+                    </div>
+
+                </div>
+
+                {% include 'profile_menu.html' %}
+
+            </header>
+
+
+            <!-- PAGE CONTENT -->
+
+            <section class="store-page-content">
+
+
+                <!-- PAGE INTRODUCTION -->
+
+                <div class="store-page-heading">
+
+                    <div>
+                        <span class="store-eyebrow">
+                            YOUR BUSINESS
+                        </span>
+
+                        <h1>Store Profile</h1>
+
+                        <p>
+                            Manage and review the information
+                            associated with your GreenLeaf store.
+                        </p>
+                    </div>
+
+                    <div class="store-heading-icon">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+
+                </div>
+
+
+                <!-- STORE OVERVIEW CARD -->
+
+                <div class="store-overview-card">
+
+                    <div class="store-overview-icon">
+                        <i class="fa-solid fa-shop"></i>
+                    </div>
+
+                    <div class="store-overview-details">
+
+                        <span>REGISTERED STORE</span>
+
+                        <h2>{{ store.store_name }}</h2>
+
+                        <p>
+                            <i class="fa-solid fa-location-dot"></i>
+                            {{ store.store_address }}
+                        </p>
+
+                    </div>
+
+                    <div class="store-status">
+                        <span class="status-dot"></span>
+                        Registered
+                    </div>
+
+                </div>
+
+
+                <!-- STORE DETAILS -->
+
+                <div class="store-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Business Details</h3>
+                            <p>Basic information about your store.</p>
+                        </div>
+
+                        <span class="section-heading-icon">
+                            <i class="fa-solid fa-building"></i>
+                        </span>
+
+                    </div>
+
+
+                    <div class="store-details-grid">
+
+
+                        <!-- STORE NAME -->
+
+                        <div class="detail-card">
+
+                            <div class="detail-icon">
+                                <i class="fa-solid fa-shop"></i>
+                            </div>
+
+                            <div class="detail-content">
+                                <span>Store Name</span>
+                                <strong>{{ store.store_name }}</strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- STORE TYPE -->
+
+                        <div class="detail-card">
+
+                            <div class="detail-icon">
+                                <i class="fa-solid fa-tags"></i>
+                            </div>
+
+                            <div class="detail-content">
+                                <span>Store Type</span>
+                                <strong>{{ store.store_type }}</strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- STORE PHONE -->
+
+                        <div class="detail-card">
+
+                            <div class="detail-icon">
+                                <i class="fa-solid fa-phone"></i>
+                            </div>
+
+                            <div class="detail-content">
+                                <span>Store Contact Number</span>
+                                <strong>{{ store.store_phone }}</strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- STORE ADDRESS -->
+
+                        <div class="detail-card address-card">
+
+                            <div class="detail-icon">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+
+                            <div class="detail-content">
+                                <span>Store Address</span>
+                                <strong>{{ store.store_address }}</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- STORE OWNER DETAILS -->
+
+                <div class="store-section">
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h3>Store Owner</h3>
+                            <p>Information about the registered owner.</p>
+                        </div>
+
+                        <span class="section-heading-icon">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </span>
+
+                    </div>
+
+
+                    <div class="owner-details-card">
+
+
+                        <!-- OWNER AVATAR -->
+
+                        <div class="owner-avatar">
+                            {{ user.full_name[0] | upper }}
+                        </div>
+
+
+                        <!-- OWNER INFORMATION -->
+
+                        <div class="owner-main-info">
+
+                            <h3>{{ user.full_name }}</h3>
+
+                            <span>Registered Store Owner</span>
+
+                        </div>
+
+
+                        <div class="owner-divider"></div>
+
+
+                        <!-- OWNER EMAIL -->
+
+                        <div class="owner-detail">
+
+                            <i class="fa-solid fa-envelope"></i>
+
+                            <div>
+                                <span>Email Address</span>
+                                <strong>{{ user.email }}</strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- OWNER PHONE -->
+
+                        <div class="owner-detail">
+
+                            <i class="fa-solid fa-phone"></i>
+
+                            <div>
+                                <span>Owner Contact</span>
+                                <strong>{{ user.phone }}</strong>
+                            </div>
+
+                        </div>
+
+
+                        <!-- USERNAME -->
+
+                        <div class="owner-detail">
+
+                            <i class="fa-solid fa-at"></i>
+
+                            <div>
+                                <span>GreenLeaf Username</span>
+                                <strong>{{ user.username }}</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- INFORMATION NOTICE -->
+
+                <div class="store-information-note">
+
+                    <div class="note-icon">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </div>
+
+                    <div>
+                        <strong>Your registered store information</strong>
+
+                        <p>
+                            These details were provided during account
+                            registration and are currently displayed
+                            from your GreenLeaf database.
+                        </p>
+                    </div>
+
+                </div>
+
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- PROFILE MENU SCRIPT -->
+
+    <script src="{{ url_for('static', filename='js/profile.js') }}"
+            defer></script>
+
+</body>
+</html>

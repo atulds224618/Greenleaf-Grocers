@@ -1,0 +1,175 @@
+
+/* =========================================
+   GREENLEAF — REUSABLE PROFILE MENU
+========================================= */
+
+.profile-menu {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 8px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.profile-trigger:hover,
+.profile-trigger[aria-expanded="true"] {
+    background: rgba(255,255,255,0.8);
+    border-color: var(--border);
+}
+
+.profile-user-details strong,
+.profile-user-details small {
+    display: block;
+}
+
+.profile-user-details strong {
+    font-size: 13px;
+    color: var(--green-950);
+    font-weight: 750;
+}
+
+.profile-user-details small {
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-size: 11px;
+}
+
+.profile-arrow {
+    color: var(--text-muted);
+    font-size: 11px;
+    transition: transform 0.2s ease;
+}
+
+.profile-trigger[aria-expanded="true"] .profile-arrow {
+    transform: rotate(180deg);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 235px;
+    padding: 10px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
+    z-index: 1100;
+    animation: profileDropdownIn 0.18s ease;
+}
+
+.profile-dropdown[hidden] {
+    display: none;
+}
+
+.dropdown-user-info {
+    padding: 12px;
+}
+
+.dropdown-user-info strong,
+.dropdown-user-info small {
+    display: block;
+}
+
+.dropdown-user-info strong {
+    color: var(--green-950);
+    font-size: 13px;
+}
+
+.dropdown-user-info small {
+    color: var(--text-muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.dropdown-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 6px 0;
+}
+
+.dropdown-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 9px;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dropdown-link i {
+    width: 17px;
+    text-align: center;
+    color: var(--green-700);
+}
+
+.dropdown-link:hover {
+    background: var(--surface-mint);
+    color: var(--green-900);
+}
+
+.dropdown-link.logout-option,
+.dropdown-link.logout-option i {
+    color: var(--danger);
+}
+
+.dropdown-link.logout-option:hover {
+    background: #fff0f0;
+}
+
+@keyframes profileDropdownIn {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Small screens */
+
+@media (max-width: 480px) {
+    .profile-trigger {
+        gap: 7px;
+        padding: 3px;
+    }
+
+    .profile-user-details strong {
+        font-size: 11px;
+    }
+
+    .profile-user-details small {
+        font-size: 10px;
+    }
+
+    .profile-arrow {
+        font-size: 9px;
+    }
+
+    .profile-dropdown {
+        width: 220px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-dropdown {
+        animation: none;
+    }
+}

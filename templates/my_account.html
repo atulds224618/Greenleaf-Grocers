@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Account | GreenLeaf Grocers</title>
+
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- My Account CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/my_account.css') }}">
+
+    <!-- Profile CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        {% include 'sidebar.html' %}
+
+        <main class="main-content">
+
+            <!-- Top navigation -->
+            <header class="topbar">
+
+                <div class="topbar-heading">
+                    <div>
+                        <a href="{{ url_for('my_account') }}"
+                           class="page-title-link">
+                            <h1>My Account</h1>
+                        </a>
+
+                        <p class="page-subtitle">
+                            <span class="subtitle-dot"></span>
+                            Manage your personal account information.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Reusable Profile Menu -->
+                {% include 'profile_menu.html' %}
+
+            </header>
+
+
+            <!-- Account Page Content -->
+            <section class="account-page">
+
+                <!-- Profile Overview -->
+                <div class="account-profile-card">
+
+                    <div class="account-profile-avatar">
+                        {{ user.full_name[0] | upper }}
+                    </div>
+
+                    <div class="account-profile-details">
+
+                        <span class="account-label">
+                            STORE OWNER
+                        </span>
+
+                        <h2>{{ user.full_name }}</h2>
+
+                        <p>
+                            <i class="fa-solid fa-at"></i>
+                            {{ user.username }}
+                        </p>
+
+                    </div>
+
+                    <div class="account-status">
+                        <span class="status-indicator"></span>
+                        Active Account
+                    </div>
+
+                </div>
+
+
+                <!-- Personal Information -->
+                <div class="account-section">
+
+                    <div class="account-section-heading">
+
+                        <div>
+                            <h2>Personal Information</h2>
+                            <p>Your registered account details.</p>
+                        </div>
+
+                        <span class="section-icon">
+                            <i class="fa-solid fa-user"></i>
+                        </span>
+
+                    </div>
+
+
+                    <div class="account-details-grid">
+
+                        <!-- Full Name -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Full Name
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-regular fa-user"></i>
+                                {{ user.full_name }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- Username -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Username
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-solid fa-at"></i>
+                                {{ user.username }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- Email -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Email Address
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-regular fa-envelope"></i>
+                                {{ user.email }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- Phone -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Phone Number
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-solid fa-phone"></i>
+                                {{ user.phone }}
+                            </div>
+
+                        </div>
+
+
+                        <!-- Account Creation Date -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Account Created
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-regular fa-calendar"></i>
+
+                                {% if user.created_at %}
+                                    {{ user.created_at.strftime('%d %B %Y') }}
+                                {% else %}
+                                    Not available
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Account ID -->
+                        <div class="account-detail-item">
+
+                            <span class="detail-label">
+                                Account ID
+                            </span>
+
+                            <div class="detail-value">
+                                <i class="fa-solid fa-fingerprint"></i>
+                                GL-{{ '%04d' | format(user.id) }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Account Security -->
+                <div class="account-security-card">
+
+                    <div class="security-icon">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+
+                    <div class="security-content">
+                        <h3>Account Security</h3>
+                        <p>
+                            Your password is securely stored using
+                            password hashing. It is never displayed
+                            on this page.
+                        </p>
+                    </div>
+
+                    <span class="security-status">
+                        <i class="fa-solid fa-check-circle"></i>
+                        Protected
+                    </span>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- Profile JavaScript -->
+    <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+
+</body>
+</html>

@@ -7,11 +7,17 @@
 
     <title>Dashboard | GreenLeaf Grocers</title>
 
+    <!-- Dashboard CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/dashboard.css') }}">
 
+    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- Reusable Profile CSS -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
 </head>
 
 <body>
@@ -42,14 +48,8 @@
 
                 </div>
 
-                <div class="topbar-user">
-                    <div class="user-avatar">A</div>
-
-                    <div>
-                        <strong>Admin</strong>
-                        <small>Administrator</small>
-                    </div>
-                </div>
+                <!-- Reusable Profile Menu -->
+                {% include 'profile_menu.html' %}
 
             </header>
 
@@ -282,6 +282,9 @@
         </main>
 
     </div>
+
+    <!-- Reusable Profile JavaScript -->
+    <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
 
 </body>
 </html>

@@ -1,0 +1,354 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Account Settings | GreenLeaf</title>
+
+    <!-- Dashboard styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+    <!-- Account Settings styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/account_settings.css') }}">
+
+    <!-- Profile menu styling -->
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/profile.css') }}">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="dashboard-layout">
+
+        <!-- SIDEBAR -->
+        {% include 'sidebar.html' %}
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+                <div class="topbar-left">
+                    <div>
+                        <h2>Account Settings</h2>
+                        <p>Manage your account, store and security.</p>
+                    </div>
+                </div>
+
+                {% include 'profile_menu.html' %}
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <section class="settings-page-content">
+
+                <!-- PAGE INTRODUCTION -->
+                <div class="settings-page-heading">
+                    <div>
+                        <span class="settings-eyebrow">PREFERENCES & CONTROL</span>
+                        <h1>Account Settings</h1>
+                        <p>Keep your personal and business information up to date.</p>
+                    </div>
+
+                    <div class="settings-heading-icon">
+                        <i class="fa-solid fa-sliders"></i>
+                    </div>
+                </div>
+
+                <!-- SETTINGS FORM -->
+                <form method="POST"
+                      action="{{ url_for('account_settings') }}"
+                      class="settings-form">
+
+                    <!-- PERSONAL INFORMATION -->
+                    <div class="settings-section">
+
+                        <div class="settings-section-heading">
+                            <div class="settings-section-icon">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+
+                            <div>
+                                <h3>Personal Information</h3>
+                                <p>Update your registered account details.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-fields-grid">
+
+                            <div class="settings-field">
+                                <label for="full_name">Full Name</label>
+                                <input
+                                    type="text"
+                                    id="full_name"
+                                    name="full_name"
+                                    value="{{ user.full_name }}"
+                                    placeholder="Enter your full name"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="username">Username</label>
+                                <input
+                                    type="text"
+                                    id="username"
+                                    value="{{ user.username }}"
+                                    readonly
+                                >
+                                <small>Your generated GreenLeaf username cannot be changed.</small>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="email">Email Address</label>
+                                <input
+                                    type="email"
+                                    id="email"
+                                    name="email"
+                                    value="{{ user.email }}"
+                                    placeholder="Enter your email"
+                                    maxlength="120"
+                                    required
+                                >
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="phone">Owner Contact Number</label>
+                                <input
+                                    type="tel"
+                                    id="phone"
+                                    name="phone"
+                                    value="{{ user.phone }}"
+                                    placeholder="10-digit phone number"
+                                    pattern="[0-9]{10}"
+                                    maxlength="10"
+                                    inputmode="numeric"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- STORE INFORMATION -->
+                    <div class="settings-section">
+
+                        <div class="settings-section-heading">
+                            <div class="settings-section-icon">
+                                <i class="fa-solid fa-store"></i>
+                            </div>
+
+                            <div>
+                                <h3>Store Information</h3>
+                                <p>Manage your registered business details.</p>
+                            </div>
+                        </div>
+
+                        <div class="settings-fields-grid">
+
+                            <div class="settings-field">
+                                <label for="store_name">Store Name</label>
+                                <input
+                                    type="text"
+                                    id="store_name"
+                                    name="store_name"
+                                    value="{{ store.store_name }}"
+                                    placeholder="Enter store name"
+                                    maxlength="100"
+                                    required
+                                >
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="store_type">Store Type</label>
+                                <select
+                                    id="store_type"
+                                    name="store_type"
+                                    required
+                                >
+                                    {% for option in [
+                                        'Grocery Store',
+                                        'Supermarket',
+                                        'Convenience Store',
+                                        'Retail Store',
+                                        'Other'
+                                    ] %}
+                                        <option
+                                            value="{{ option }}"
+                                            {% if store.store_type == option %}selected{% endif %}
+                                        >
+                                            {{ option }}
+                                        </option>
+                                    {% endfor %}
+
+                                    {% if store.store_type not in [
+                                        'Grocery Store',
+                                        'Supermarket',
+                                        'Convenience Store',
+                                        'Retail Store',
+                                        'Other'
+                                    ] %}
+                                        <option value="{{ store.store_type }}" selected>
+                                            {{ store.store_type }}
+                                        </option>
+                                    {% endif %}
+                                </select>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="store_phone">Store Contact Number</label>
+                                <input
+                                    type="tel"
+                                    id="store_phone"
+                                    name="store_phone"
+                                    value="{{ store.store_phone }}"
+                                    placeholder="10-digit store phone"
+                                    pattern="[0-9]{10}"
+                                    maxlength="10"
+                                    inputmode="numeric"
+                                    required
+                                >
+                            </div>
+
+                            <div class="settings-field full-width">
+                                <label for="store_address">Store Address</label>
+                                <textarea
+                                    id="store_address"
+                                    name="store_address"
+                                    rows="3"
+                                    maxlength="255"
+                                    placeholder="Enter complete store address"
+                                    required
+                                >{{ store.store_address }}</textarea>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- SECURITY -->
+                    <div class="settings-section security-section">
+
+                        <div class="settings-section-heading">
+                            <div class="settings-section-icon security-icon">
+                                <i class="fa-solid fa-shield-halved"></i>
+                            </div>
+
+                            <div>
+                                <h3>Change Password</h3>
+                                <p>Leave these fields empty if you don't want to change your password.</p>
+                            </div>
+                        </div>
+
+                        <div class="password-notice">
+                            <i class="fa-solid fa-lock"></i>
+                            <span>Your password is securely encrypted before being stored.</span>
+                        </div>
+
+                        <div class="settings-fields-grid">
+
+                            <div class="settings-field full-width">
+                                <label for="current_password">Current Password</label>
+                                <div class="password-input-wrapper">
+                                    <input
+                                        type="password"
+                                        id="current_password"
+                                        name="current_password"
+                                        placeholder="Enter your current password"
+                                        autocomplete="current-password"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-target="current_password"
+                                        aria-label="Show current password"
+                                    >
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="new_password">New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input
+                                        type="password"
+                                        id="new_password"
+                                        name="new_password"
+                                        placeholder="Minimum 8 characters"
+                                        minlength="8"
+                                        autocomplete="new-password"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-target="new_password"
+                                        aria-label="Show new password"
+                                    >
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="settings-field">
+                                <label for="confirm_password">Confirm New Password</label>
+                                <div class="password-input-wrapper">
+                                    <input
+                                        type="password"
+                                        id="confirm_password"
+                                        name="confirm_password"
+                                        placeholder="Re-enter new password"
+                                        minlength="8"
+                                        autocomplete="new-password"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="password-toggle"
+                                        data-target="confirm_password"
+                                        aria-label="Show password confirmation"
+                                    >
+                                        <i class="fa-solid fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- FORM ACTIONS -->
+                    <div class="settings-actions">
+
+                        <a href="{{ url_for('dashboard') }}"
+                           class="cancel-settings-btn">
+                            Cancel
+                        </a>
+
+                        <button type="submit" class="save-settings-btn">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- PROFILE MENU SCRIPT -->
+    <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+
+    <!-- ACCOUNT SETTINGS SCRIPT -->
+    <script src="{{ url_for('static', filename='js/account_settings.js') }}" defer></script>
+
+</body>
+</html>

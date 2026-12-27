@@ -1,22 +1,21 @@
 
 from database import db
 from datetime import datetime, timezone
+from sqlalchemy import UniqueConstraint
 
-#User Model
+
+# =========================================
+# USER MODEL
+# =========================================
+
 class User(db.Model):
-
     __tablename__ = 'users'
 
     id = db.Column(db.Integer, primary_key=True)
-
     full_name = db.Column(db.String(100), nullable=False)
-
     username = db.Column(db.String(50), unique=True, nullable=False)
-
     email = db.Column(db.String(120), unique=True, nullable=False)
-
     phone = db.Column(db.String(10), nullable=False)
-
     password_hash = db.Column(db.String(255), nullable=False)
 
     created_at = db.Column(
@@ -24,27 +23,24 @@ class User(db.Model):
         default=lambda: datetime.now(timezone.utc)
     )
 
-    # Relationship with Store
     store = db.relationship(
         'Store',
         back_populates='owner',
         uselist=False
     )
 
-#Store Model
+
+# =========================================
+# STORE MODEL
+# =========================================
 
 class Store(db.Model):
-
     __tablename__ = 'stores'
 
     id = db.Column(db.Integer, primary_key=True)
-
     store_name = db.Column(db.String(100), nullable=False)
-
     store_type = db.Column(db.String(50), nullable=False)
-
     store_phone = db.Column(db.String(10), nullable=False)
-
     store_address = db.Column(db.String(255), nullable=False)
 
     owner_id = db.Column(
@@ -54,8 +50,142 @@ class Store(db.Model):
         nullable=False
     )
 
-    # Relationship with User
     owner = db.relationship(
         'User',
         back_populates='store'
     )
+
+    suppliers = db.relationship(
+        'Supplier',
+        back_populates='store',
+        cascade='all, delete-orphan'
+    )
+
+    products = db.relationship(
+        'Product',
+        back_populates='store',
+        cascade='all, delete-orphan'
+    )
+
+
+# =========================================
+# SUPPLIER MODEL
+# =========================================
+
+class Supplier(db.Model):
+    __tablename__ = 'suppliers'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    supplier_name = db.Column(db.String(100), nullable=False)
+    contact_person = db.Column(db.String(100), nullable=False)
+
+    phone = db.Column(db.String(10), nullable=False)
+    email = db.Column(db.String(120), nullable=True)
+    address = db.Column(db.String(255), nullable=True)
+
+    store_id = db.Column(
+        db.Integer,
+        db.ForeignKey('stores.id'),
+        nullable=False
+    )
+
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    store = db.relationship(
+        'Store',
+        back_populates='suppliers'
+    )
+
+    products = db.relationship(
+        'Product',
+        back_populates='supplier'
+    )
+
+    def __repr__(self):
+        return f'<Supplier {self.supplier_name}>'
+
+
+# =========================================
+# PRODUCT MODEL
+# =========================================
+
+class Product(db.Model):
+    __tablename__ = 'products'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # Basic product information
+    product_name = db.Column(db.String(150), nullable=False)
+    sku = db.Column(db.String(50), nullable=False)
+    brand = db.Column(db.String(100), nullable=True)
+    barcode = db.Column(db.String(100), nullable=True)
+    category = db.Column(db.String(100), nullable=False)
+
+    # Pricing information
+    purchase_price = db.Column(db.Numeric(10, 2), nullable=False)
+    selling_price = db.Column(db.Numeric(10, 2), nullable=False)
+    mrp = db.Column(db.Numeric(10, 2), nullable=False)
+    gst = db.Column(db.Numeric(5, 2), default=0, nullable=False)
+
+    # Inventory information
+    stock_quantity = db.Column(db.Integer, default=0, nullable=False)
+    unit = db.Column(db.String(30), nullable=False)
+    min_stock_level = db.Column(db.Integer, default=5, nullable=False)
+    reorder_quantity = db.Column(db.Integer, default=10, nullable=False)
+
+    # Additional information
+    expiry_date = db.Column(db.Date, nullable=True)
+    status = db.Column(db.String(20), default='Active', nullable=False)
+
+    # Store relationship
+    store_id = db.Column(
+        db.Integer,
+        db.ForeignKey('stores.id'),
+        nullable=False
+    )
+
+    # Supplier relationship
+    supplier_id = db.Column(
+        db.Integer,
+        db.ForeignKey('suppliers.id'),
+        nullable=True
+    )
+
+    # Timestamps
+    created_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc)
+    )
+
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        onupdate=lambda: datetime.now(timezone.utc)
+    )
+
+    # Relationships
+    store = db.relationship(
+        'Store',
+        back_populates='products'
+    )
+
+    supplier = db.relationship(
+        'Supplier',
+        back_populates='products'
+    )
+
+    # Each store must have unique product SKUs
+    __table_args__ = (
+        UniqueConstraint(
+            'store_id',
+            'sku',
+            name='unique_sku_per_store'
+        ),
+    )
+
+    def __repr__(self):
+        return f'<Product {self.product_name}>'
