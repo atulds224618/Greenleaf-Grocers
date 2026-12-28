@@ -1,4 +1,3 @@
-
 /* =========================================
    GREENLEAF GROCERS
    PRODUCTS PAGE JAVASCRIPT
@@ -38,6 +37,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const expiryAlertCount = document.getElementById("expiryAlertCount");
 
     let editingRow = null;
+
+    // Save the original Flask URL for adding products.
+    const productsUrl = productForm.action;
 
 
     // ==========================================
@@ -113,10 +115,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function generateProductId() {
 
-        const nextNumber = findNextProductNumber();
-
-        productIdInput.value =
-            "GL-PROD-" + String(nextNumber).padStart(3, "0");
+        // Flask generates the actual SKU after saving.
+        productIdInput.value = "Auto-generated";
 
     }
 
@@ -141,6 +141,9 @@ document.addEventListener("DOMContentLoaded", function () {
         editingRow = null;
 
         productForm.reset();
+
+        // Restore the Add Product endpoint.
+        productForm.action = productsUrl;
 
         setFormMode(false);
 
@@ -587,6 +590,21 @@ document.addEventListener("DOMContentLoaded", function () {
 
         setFormMode(true);
 
+        // Point the form to the Flask Update endpoint.
+        const databaseId = row.dataset.dbId;
+
+        if (!databaseId) {
+            notifications.showToast(
+                "error",
+                "Cannot edit product",
+                "Database ID is missing for this product."
+            );
+            return;
+        }
+
+        productForm.action =
+            `${productsUrl}/${encodeURIComponent(databaseId)}/update`;
+
         productIdInput.value = row.dataset.productId || "";
 
         fields.name.value = row.cells[0].textContent.trim();
@@ -822,6 +840,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const productName = row.cells[0].textContent.trim();
 
+        const databaseId = row.dataset.dbId;
+
+        if (!databaseId) {
+            notifications.showToast(
+                "error",
+                "Cannot delete product",
+                "Database ID is missing for this product."
+            );
+            return;
+        }
+
         const confirmed = await notifications.showConfirm(
             "Delete this product?",
             `Are you sure you want to permanently delete "${productName}"? This action cannot be undone.`
@@ -831,15 +860,43 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        row.remove();
+        try {
 
-        refreshProductPage();
+            const response = await fetch(
+                `${productsUrl}/${encodeURIComponent(databaseId)}/delete`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Accept": "application/json"
+                    }
+                }
+            );
 
-        notifications.showToast(
-            "success",
-            "Product deleted!",
-            `"${productName}" has been removed from your inventory.`
-        );
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.message || "Unable to delete product.");
+            }
+
+            notifications.showToast(
+                "success",
+                "Product deleted!",
+                result.message || `"${productName}" has been removed from your inventory.`
+            );
+
+            window.location.reload();
+
+        } catch (error) {
+
+            console.error("Delete Product Error:", error);
+
+            notifications.showToast(
+                "error",
+                "Could not delete product",
+                error.message || "A network error occurred. Please try again."
+            );
+
+        }
 
     }
 
@@ -1062,78 +1119,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ==========================================
-    // 17. CREATE NEW TABLE ROW
+    // 17. ADD OR UPDATE PRODUCT
     // ==========================================
 
-    function createProductRow() {
-
-        const row = document.createElement("tr");
-
-        for (let i = 0; i < 6; i++) {
-
-            row.appendChild(document.createElement("td"));
-
-        }
-
-        const editButton = document.createElement("button");
-
-        editButton.className = "action-btn edit-btn";
-        editButton.type = "button";
-        editButton.textContent = "Edit";
-
-        const deleteButton = document.createElement("button");
-
-        deleteButton.className = "action-btn delete-btn";
-        deleteButton.type = "button";
-        deleteButton.textContent = "Delete";
-
-        row.cells[5].append(editButton, deleteButton);
-
-        return row;
-
-    }
-
-
-    // ==========================================
-    // 18. SAVE PRODUCT DATA TO TABLE ROW
-    // ==========================================
-
-    function saveProductToRow(row, data) {
-
-        row.dataset.productId = data.productId;
-        row.dataset.category = data.category;
-        row.dataset.stock = String(data.stock);
-        row.dataset.reorder = String(data.reorderLevel);
-
-        row.dataset.brand = data.brand;
-        row.dataset.barcode = data.barcode;
-
-        row.dataset.purchaseCost = data.purchaseCost;
-        row.dataset.mrp = data.mrp;
-        row.dataset.gst = data.gst;
-
-        row.dataset.unit = data.unit;
-        row.dataset.reorderQuantity = String(data.reorderQuantity);
-
-        row.dataset.supplier = data.supplier;
-        row.dataset.status = data.status;
-        row.dataset.expiry = data.expiry;
-
-        row.cells[0].textContent = data.name;
-        row.cells[1].textContent = data.category;
-        row.cells[2].textContent = formatCurrency(data.sellingPrice);
-        row.cells[4].textContent = formatExpiryDate(data.expiry);
-
-        updateStockBadge(row);
-
-    }
-
-
-    // ==========================================
-    // 19. ADD OR UPDATE PRODUCT
-    // ==========================================
-
-    productForm.addEventListener("submit", function (event) {
+    productForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -1149,7 +1138,7 @@ document.addEventListener("DOMContentLoaded", function () {
             purchaseCost: fields.purchaseCost.value,
             sellingPrice: fields.sellingPrice.value,
             mrp: fields.mrp.value,
-            gst: fields.gst.value,
+            gst: fields.gst.value || "0",
 
             stock: fields.stock.value,
             unit: fields.unit.value,
@@ -1170,55 +1159,79 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const isEditing = Boolean(editingRow);
 
-        let productRow = editingRow;
+        saveProductButton.disabled = true;
+
+        saveProductButton.textContent =
+            isEditing ? "Saving..." : "Adding...";
 
 
-        if (!isEditing) {
+        try {
 
-            productRow = createProductRow();
+            const response = await fetch(productForm.action, {
 
-            productTableBody.insertBefore(
-                productRow,
-                productEmptyRow
+                method: "POST",
+
+                body: new FormData(productForm),
+
+                headers: {
+                    "Accept": "application/json"
+                }
+
+            });
+
+
+            const result = await response.json();
+
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "Unable to save the product."
+                );
+
+            }
+
+
+            notifications.showToast(
+                "success",
+                isEditing ? "Product updated!" : "Product added!",
+                result.message || (
+                    isEditing
+                        ? "Your product details have been updated successfully."
+                        : "The new product has been added to your inventory."
+                )
             );
 
+
+            closeModal();
+
+            window.location.reload();
+
+
+        } catch (error) {
+
+            console.error("Save Product Error:", error);
+
+            notifications.showToast(
+                "error",
+                "Could not save product",
+                error.message || "A network error occurred. Please try again."
+            );
+
+        } finally {
+
+            saveProductButton.disabled = false;
+
+            saveProductButton.textContent =
+                isEditing ? "Save Changes" : "Add Product";
+
         }
-
-
-        saveProductToRow(productRow, {
-
-            ...productData,
-
-            stock: Number(productData.stock),
-            reorderLevel: Number(productData.reorderLevel),
-            reorderQuantity: Number(productData.reorderQuantity),
-            purchaseCost: String(Number(productData.purchaseCost)),
-            sellingPrice: Number(productData.sellingPrice),
-            mrp: String(Number(productData.mrp))
-
-        });
-
-
-        resetForm();
-
-        closeModal();
-
-        refreshProductPage();
-
-
-        notifications.showToast(
-            "success",
-            isEditing ? "Product updated!" : "Product added!",
-            isEditing
-                ? "Your product details have been updated successfully."
-                : "The new product has been added to your inventory."
-        );
 
     });
 
 
     // ==========================================
-    // 20. INITIALIZE EXISTING SAMPLE PRODUCTS
+    // 18. INITIALIZE DATABASE PRODUCTS
     // ==========================================
 
     getProductRows().forEach(function (row) {
@@ -1247,7 +1260,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // ==========================================
-    // 21. INITIALIZE PAGE
+    // 19. INITIALIZE PAGE
     // ==========================================
 
     refreshProductPage();

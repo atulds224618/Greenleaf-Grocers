@@ -77,6 +77,7 @@ class Supplier(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
 
+    # Basic supplier information
     supplier_name = db.Column(db.String(100), nullable=False)
     contact_person = db.Column(db.String(100), nullable=False)
 
@@ -84,6 +85,11 @@ class Supplier(db.Model):
     email = db.Column(db.String(120), nullable=True)
     address = db.Column(db.String(255), nullable=True)
 
+    # Supplier details
+    category = db.Column(db.String(50), nullable=False)
+    status = db.Column(db.String(20), default='Active', nullable=False)
+
+    # Store relationship
     store_id = db.Column(
         db.Integer,
         db.ForeignKey('stores.id'),
@@ -107,7 +113,6 @@ class Supplier(db.Model):
 
     def __repr__(self):
         return f'<Supplier {self.supplier_name}>'
-
 
 # =========================================
 # PRODUCT MODEL
@@ -189,3 +194,146 @@ class Product(db.Model):
 
     def __repr__(self):
         return f'<Product {self.product_name}>'
+
+
+
+# =========================================
+# SALE MODEL
+# =========================================
+
+class Sale(db.Model):
+    __tablename__ = 'sales'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    invoice_number = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    # Customer information
+    customer_name = db.Column(db.String(100), nullable=True)
+    customer_phone = db.Column(db.String(10), nullable=True)
+
+    # Billing calculations
+    subtotal = db.Column(db.Numeric(12, 2), nullable=False, default=0)
+    discount = db.Column(db.Numeric(12, 2), nullable=False, default=0)
+    gst_amount = db.Column(db.Numeric(12, 2), nullable=False, default=0)
+    grand_total = db.Column(db.Numeric(12, 2), nullable=False, default=0)
+
+    # Payment information
+    payment_method = db.Column(
+        db.String(30),
+        nullable=False
+    )
+
+    payment_status = db.Column(
+        db.String(20),
+        nullable=False,
+        default='Paid'
+    )
+
+    # Store relationship
+    store_id = db.Column(
+        db.Integer,
+        db.ForeignKey('stores.id'),
+        nullable=False
+    )
+
+    # Sale timestamp
+    sale_date = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False
+    )
+
+    # Relationships
+    store = db.relationship('Store')
+
+    items = db.relationship(
+        'SaleItem',
+        back_populates='sale',
+        cascade='all, delete-orphan'
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            'store_id',
+            'invoice_number',
+            name='unique_invoice_per_store'
+        ),
+    )
+
+    def __repr__(self):
+        return f'<Sale {self.invoice_number}>'
+
+
+# =========================================
+# SALE ITEM MODEL
+# =========================================
+
+class SaleItem(db.Model):
+    __tablename__ = 'sale_items'
+
+    id = db.Column(db.Integer, primary_key=True)
+
+    # Sale relationship
+    sale_id = db.Column(
+        db.Integer,
+        db.ForeignKey('sales.id'),
+        nullable=False
+    )
+
+    # Product relationship
+    product_id = db.Column(
+        db.Integer,
+        db.ForeignKey('products.id'),
+        nullable=False
+    )
+
+    # Product snapshot at the time of sale
+    product_name = db.Column(
+        db.String(150),
+        nullable=False
+    )
+
+    sku = db.Column(
+        db.String(50),
+        nullable=False
+    )
+
+    # Quantity and pricing
+    quantity = db.Column(db.Integer, nullable=False)
+
+    unit_price = db.Column(
+        db.Numeric(10, 2),
+        nullable=False
+    )
+
+    gst_rate = db.Column(
+        db.Numeric(5, 2),
+        nullable=False,
+        default=0
+    )
+
+    gst_amount = db.Column(
+        db.Numeric(10, 2),
+        nullable=False,
+        default=0
+    )
+
+    line_total = db.Column(
+        db.Numeric(12, 2),
+        nullable=False
+    )
+
+    # Relationships
+    sale = db.relationship(
+        'Sale',
+        back_populates='items'
+    )
+
+    product = db.relationship('Product')
+
+    def __repr__(self):
+        return f'<SaleItem {self.product_name}>'

@@ -2,10 +2,10 @@
 /* =========================================
    GREENLEAF GROCERS
    SUPPLIERS PAGE JAVASCRIPT
+   DATABASE CONNECTED VERSION
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
-
 
     /* =========================================
        1. INITIALIZE HTML ELEMENTS
@@ -20,7 +20,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const inactiveSuppliersElement = document.getElementById("inactiveSuppliers");
     const totalProductsElement = document.getElementById("totalProductsSupplied");
 
-
     // Add Supplier Modal
     const addSupplierBtn = document.getElementById("addSupplierBtn");
     const addSupplierModal = document.getElementById("addSupplierModal");
@@ -28,12 +27,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeAddSupplierModal = document.getElementById("closeAddSupplierModal");
     const cancelAddSupplier = document.getElementById("cancelAddSupplier");
 
-
     // Supplier Details Modal
     const supplierDetailsModal = document.getElementById("supplierDetailsModal");
     const closeSupplierModal = document.getElementById("closeSupplierModal");
     const doneSupplierModal = document.getElementById("doneSupplierModal");
-
 
     // Edit Supplier Modal
     const editSupplierModal = document.getElementById("editSupplierModal");
@@ -41,16 +38,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeEditSupplierModal = document.getElementById("closeEditSupplierModal");
     const cancelEditSupplier = document.getElementById("cancelEditSupplier");
 
-
-    // Currently editing supplier ID
+    let suppliers = [];
     let editingSupplierId = null;
-
-
-    // Previously focused element
     let previousFocusedElement = null;
 
-
-    // Check essential elements
     if (
         !supplierTableBody ||
         !supplierSearch ||
@@ -60,155 +51,68 @@ document.addEventListener("DOMContentLoaded", function () {
         !inactiveSuppliersElement ||
         !totalProductsElement
     ) {
-
         console.error("Supplier Directory: Required HTML elements are missing.");
         return;
-
     }
 
-
     /* =========================================
-       2. NOTIFICATION SYSTEM
+       2. NOTIFICATIONS
     ========================================= */
 
     const notifications = window.GreenLeafNotifications;
 
-
-    // Display toast notifications
     function showSupplierToast(type, title, message) {
-
-        if (
-            notifications &&
-            typeof notifications.showToast === "function"
-        ) {
-
+        if (notifications && typeof notifications.showToast === "function") {
             notifications.showToast(type, title, message);
-
         } else {
-
-            console.error(
-                "GreenLeaf Notifications: showToast() is unavailable."
-            );
-
+            console.error("GreenLeaf Notifications: showToast() unavailable.");
         }
-
     }
 
-
-    // Display confirmation dialog
     function showSupplierConfirm(title, message) {
-
-        if (
-            notifications &&
-            typeof notifications.showConfirm === "function"
-        ) {
-
+        if (notifications && typeof notifications.showConfirm === "function") {
             return notifications.showConfirm(title, message);
-
         }
 
-        console.error(
-            "GreenLeaf Notifications: showConfirm() is unavailable."
-        );
-
+        console.error("GreenLeaf Notifications: showConfirm() unavailable.");
         return Promise.resolve(false);
-
     }
 
-
-
     /* =========================================
-       3. SUPPLIER MOCK DATA
+       3. API HELPER
     ========================================= */
 
-    let suppliers = [
+    async function apiRequest(url, options = {}) {
 
-        {
-            id: 1,
-            name: "FreshFarm Ltd.",
-            contactPerson: "Rahul Sharma",
-            category: "Vegetables",
-            phone: "98765XXXXX",
-            email: "freshfarm@example.com",
-            address: "Solan, Himachal Pradesh",
-            products: 12,
-            productItems: [
-                "Fresh Tomatoes",
-                "Potatoes",
-                "Onions",
-                "Green Peas"
-            ],
-            status: "Active"
-        },
+        const response = await fetch(url, {
+            ...options,
+            headers: {
+                "Accept": "application/json",
+                ...(options.headers || {})
+            }
+        });
 
-        {
-            id: 2,
-            name: "DairyFresh Co.",
-            contactPerson: "Amit Verma",
-            category: "Dairy",
-            phone: "98765XXXXX",
-            email: "dairyfresh@example.com",
-            address: "Shimla, Himachal Pradesh",
-            products: 8,
-            productItems: [
-                "Full Cream Milk",
-                "Fresh Paneer",
-                "Butter",
-                "Cheese"
-            ],
-            status: "Active"
-        },
+        let result;
 
-        {
-            id: 3,
-            name: "GrainWorld",
-            contactPerson: "Suresh Kumar",
-            category: "Grains",
-            phone: "98765XXXXX",
-            email: "grainworld@example.com",
-            address: "Chandigarh, India",
-            products: 15,
-            productItems: [
-                "Basmati Rice",
-                "Wheat Flour",
-                "Toor Dal",
-                "Chana Dal"
-            ],
-            status: "Active"
-        },
-
-        {
-            id: 4,
-            name: "DailyNeeds",
-            contactPerson: "Priya Mehta",
-            category: "FMCG",
-            phone: "98765XXXXX",
-            email: "dailyneeds@example.com",
-            address: "Baddi, Himachal Pradesh",
-            products: 10,
-            productItems: [
-                "Bathing Soap",
-                "Dishwashing Liquid",
-                "Laundry Detergent",
-                "Toothpaste"
-            ],
-            status: "Inactive"
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("The server returned an invalid response.");
         }
 
-    ];
+        if (!response.ok || result.success === false) {
+            throw new Error(result.message || "Something went wrong.");
+        }
 
-
+        return result;
+    }
 
     /* =========================================
-       4. HELPER FUNCTIONS
+       4. GENERAL HELPERS
     ========================================= */
 
-
-    // Escape HTML to prevent HTML injection
     function escapeHTML(value) {
-
         return String(value ?? "").replace(/[&<>"']/g, function (character) {
-
             const entities = {
                 "&": "&amp;",
                 "<": "&lt;",
@@ -218,139 +122,138 @@ document.addEventListener("DOMContentLoaded", function () {
             };
 
             return entities[character];
-
         });
-
     }
 
-
-    // Generate next unique supplier ID
-    function getNextSupplierId() {
-
-        return suppliers.length > 0
-            ? Math.max(...suppliers.map(supplier => supplier.id)) + 1
-            : 1;
-
-    }
-
-
-    // Restore keyboard focus
     function restorePreviousFocus() {
 
         if (
             previousFocusedElement &&
             document.contains(previousFocusedElement)
         ) {
-
             previousFocusedElement.focus();
-
         }
 
         previousFocusedElement = null;
-
     }
 
-
-    // Update supplier count
     function updateSupplierCount(count) {
-
         supplierCount.textContent =
             `${count} ${count === 1 ? "Supplier" : "Suppliers"}`;
-
     }
 
-
-    // Validate email
-    function isValidEmail(email) {
-
-        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-        return emailPattern.test(email);
-
-    }
-
-
-    // Validate phone number
-    function isValidPhone(phone) {
-
-        const phoneDigits = phone.replace(/\D/g, "");
-
-        return phoneDigits.length >= 10 && phoneDigits.length <= 15;
-
-    }
-
-
-    // Update modal visibility
     function showModal(modal) {
-
         if (!modal) return;
 
         modal.classList.add("show");
         modal.setAttribute("aria-hidden", "false");
-
     }
 
-
     function hideModal(modal) {
-
         if (!modal) return;
 
         modal.classList.remove("show");
         modal.setAttribute("aria-hidden", "true");
-
     }
 
+    function isValidEmail(email) {
 
+        if (!email) return true;
+
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function isValidPhone(phone) {
+        return /^[0-9]{10}$/.test(phone);
+    }
+
+    function getSupplierById(id) {
+        return suppliers.find(supplier => supplier.id === Number(id));
+    }
 
     /* =========================================
-       5. UPDATE SUMMARY CARDS
+       5. LOAD SUPPLIERS FROM DATABASE
     ========================================= */
 
-    function updateSummaryCards() {
+    async function loadSuppliers() {
 
-        const total = suppliers.length;
+        supplierTableBody.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty-suppliers">
+                    Loading suppliers...
+                </td>
+            </tr>
+        `;
 
+        try {
 
-        const active = suppliers.filter(function (supplier) {
+            const result = await apiRequest("/suppliers");
 
-            return supplier.status === "Active";
+            suppliers = result.suppliers || [];
 
-        }).length;
+            updateSummaryCards(result.summary);
+            searchSuppliers();
 
+        } catch (error) {
 
-        const inactive = suppliers.filter(function (supplier) {
+            console.error("Load Suppliers Error:", error);
 
-            return supplier.status === "Inactive";
+            supplierTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-suppliers">
+                        Unable to load suppliers. Please refresh the page.
+                    </td>
+                </tr>
+            `;
 
-        }).length;
+            updateSupplierCount(0);
 
+            showSupplierToast(
+                "error",
+                "Loading Failed",
+                error.message
+            );
+        }
+    }
 
-        const totalProducts = suppliers.reduce(function (sum, supplier) {
+    /* =========================================
+       6. UPDATE SUMMARY CARDS
+    ========================================= */
 
-            return sum + supplier.products;
+    function updateSummaryCards(summary = null) {
 
-        }, 0);
+        const total = summary
+            ? summary.total
+            : suppliers.length;
 
+        const active = summary
+            ? summary.active
+            : suppliers.filter(s => s.status === "Active").length;
+
+        const inactive = summary
+            ? summary.inactive
+            : suppliers.filter(s => s.status === "Inactive").length;
+
+        const totalProducts = summary
+            ? summary.products
+            : suppliers.reduce((sum, supplier) => {
+                return sum + Number(supplier.products || 0);
+            }, 0);
 
         totalSuppliersElement.textContent = total;
         activeSuppliersElement.textContent = active;
         inactiveSuppliersElement.textContent = inactive;
         totalProductsElement.textContent = totalProducts;
-
     }
 
-
-
     /* =========================================
-       6. DISPLAY SUPPLIER TABLE
+       7. DISPLAY SUPPLIER TABLE
     ========================================= */
 
     function displaySuppliers(supplierList) {
 
         supplierTableBody.innerHTML = "";
 
-
-        // Empty search results
         if (supplierList.length === 0) {
 
             supplierTableBody.innerHTML = `
@@ -364,32 +267,25 @@ document.addEventListener("DOMContentLoaded", function () {
 
             updateSupplierCount(0);
             return;
-
         }
 
-
-        // Generate supplier rows
         supplierList.forEach(function (supplier) {
 
             const row = document.createElement("tr");
-
 
             const statusClass = supplier.status === "Active"
                 ? "active-status"
                 : "inactive-status";
 
-
             row.innerHTML = `
 
                 <td>
                     <div class="supplier-name-cell">
-
                         <span class="supplier-avatar">
                             ${escapeHTML(supplier.name.charAt(0).toUpperCase())}
                         </span>
 
                         <strong>${escapeHTML(supplier.name)}</strong>
-
                     </div>
                 </td>
 
@@ -397,7 +293,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 <td>${escapeHTML(supplier.phone)}</td>
 
-                <td>${supplier.products}</td>
+                <td>${Number(supplier.products || 0)}</td>
 
                 <td>
                     <span class="supplier-status ${statusClass}">
@@ -416,7 +312,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             aria-label="View ${escapeHTML(supplier.name)}">
 
                             <i class="fa-solid fa-eye"></i>
-
                         </button>
 
                         <button
@@ -427,7 +322,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             aria-label="Edit ${escapeHTML(supplier.name)}">
 
                             <i class="fa-solid fa-pen"></i>
-
                         </button>
 
                         <button
@@ -438,80 +332,50 @@ document.addEventListener("DOMContentLoaded", function () {
                             aria-label="Delete ${escapeHTML(supplier.name)}">
 
                             <i class="fa-solid fa-trash"></i>
-
                         </button>
 
                     </div>
                 </td>
-
             `;
 
-
             supplierTableBody.appendChild(row);
-
         });
 
-
         updateSupplierCount(supplierList.length);
-
     }
 
-
-
     /* =========================================
-       7. SEARCH SUPPLIERS
+       8. SEARCH SUPPLIERS
     ========================================= */
 
     function searchSuppliers() {
 
         const searchValue = supplierSearch.value.trim().toLowerCase();
 
-
         const filteredSuppliers = suppliers.filter(function (supplier) {
 
             return (
-
-                supplier.name.toLowerCase().includes(searchValue) ||
-
-                supplier.category.toLowerCase().includes(searchValue) ||
-
-                supplier.phone.toLowerCase().includes(searchValue) ||
-
-                supplier.contactPerson.toLowerCase().includes(searchValue) ||
-
-                supplier.email.toLowerCase().includes(searchValue) ||
-
-                supplier.address.toLowerCase().includes(searchValue)
-
+                (supplier.name || "").toLowerCase().includes(searchValue) ||
+                (supplier.category || "").toLowerCase().includes(searchValue) ||
+                (supplier.phone || "").toLowerCase().includes(searchValue) ||
+                (supplier.contactPerson || "").toLowerCase().includes(searchValue) ||
+                (supplier.email || "").toLowerCase().includes(searchValue) ||
+                (supplier.address || "").toLowerCase().includes(searchValue)
             );
-
         });
 
-
         displaySuppliers(filteredSuppliers);
-
     }
-
 
     supplierSearch.addEventListener("input", searchSuppliers);
 
-
-
     /* =========================================
-       8. ADD SUPPLIER FUNCTIONALITY
+       9. ADD SUPPLIER
     ========================================= */
 
-
-    // Open Add Supplier Modal
     function openAddSupplier() {
 
-        if (!addSupplierModal || !addSupplierForm) {
-
-            console.error("Add Supplier modal HTML is missing.");
-            return;
-
-        }
-
+        if (!addSupplierModal || !addSupplierForm) return;
 
         previousFocusedElement = document.activeElement;
 
@@ -519,16 +383,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showModal(addSupplierModal);
 
-
         const nameInput = document.getElementById("addSupplierName");
 
         if (nameInput) nameInput.focus();
-
     }
 
-
-
-    // Close Add Supplier Modal
     function closeAddSupplier() {
 
         if (!addSupplierModal) return;
@@ -540,16 +399,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         restorePreviousFocus();
-
     }
 
-
-
-    // Save New Supplier
-    function saveNewSupplier(event) {
+    async function saveNewSupplier(event) {
 
         event.preventDefault();
 
+        if (!addSupplierForm) return;
 
         const nameInput = document.getElementById("addSupplierName");
         const contactInput = document.getElementById("addSupplierContactPerson");
@@ -559,8 +415,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const categoryInput = document.getElementById("addSupplierCategory");
         const statusInput = document.getElementById("addSupplierStatus");
 
-
-        // Check required form elements
         if (
             !nameInput ||
             !contactInput ||
@@ -570,45 +424,41 @@ document.addEventListener("DOMContentLoaded", function () {
             !categoryInput ||
             !statusInput
         ) {
-
             console.error("Add Supplier form fields are missing.");
             return;
-
         }
-
 
         const name = nameInput.value.trim();
         const contactPerson = contactInput.value.trim();
         const phone = phoneInput.value.trim();
         const email = emailInput.value.trim();
         const address = addressInput.value.trim();
-        const category = categoryInput.value.trim();
+        const category = categoryInput.value;
         const status = statusInput.value;
 
-
-        // Validate required fields
-        if (
-            !name ||
-            !contactPerson ||
-            !phone ||
-            !email ||
-            !address ||
-            !category ||
-            !["Active", "Inactive"].includes(status)
-        ) {
+        if (!name || !contactPerson || !phone || !category || !status) {
 
             showSupplierToast(
                 "warning",
                 "Missing Information",
-                "Please fill in all supplier details correctly."
+                "Please fill in all required supplier fields."
             );
 
             return;
-
         }
 
+        if (!isValidPhone(phone)) {
 
-        // Validate email
+            showSupplierToast(
+                "error",
+                "Invalid Phone",
+                "Please enter a valid 10-digit phone number."
+            );
+
+            phoneInput.focus();
+            return;
+        }
+
         if (!isValidEmail(email)) {
 
             showSupplierToast(
@@ -619,67 +469,49 @@ document.addEventListener("DOMContentLoaded", function () {
 
             emailInput.focus();
             return;
-
         }
 
+        const submitButton = addSupplierForm.querySelector(
+            'button[type="submit"]'
+        );
 
-        // Validate phone
-        if (!isValidPhone(phone)) {
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+
+            const formData = new FormData(addSupplierForm);
+
+            const result = await apiRequest("/suppliers", {
+                method: "POST",
+                body: formData
+            });
+
+            closeAddSupplier();
+
+            supplierSearch.value = "";
+
+            await loadSuppliers();
+
+            showSupplierToast(
+                "success",
+                "Supplier Added",
+                result.message || `${name} has been added successfully.`
+            );
+
+        } catch (error) {
 
             showSupplierToast(
                 "error",
-                "Invalid Phone Number",
-                "Please enter a valid phone number containing 10 to 15 digits."
+                "Unable to Add Supplier",
+                error.message
             );
 
-            phoneInput.focus();
-            return;
+        } finally {
 
+            if (submitButton) submitButton.disabled = false;
         }
-
-
-        // Create new supplier
-        const newSupplier = {
-
-            id: getNextSupplierId(),
-            name: name,
-            contactPerson: contactPerson,
-            phone: phone,
-            email: email,
-            address: address,
-            category: category,
-            products: 0,
-            productItems: [],
-            status: status
-
-        };
-
-
-        suppliers.push(newSupplier);
-
-
-        // Refresh directory
-        supplierSearch.value = "";
-
-        searchSuppliers();
-        updateSummaryCards();
-
-
-        closeAddSupplier();
-
-
-        // Success notification
-        showSupplierToast(
-            "success",
-            "Supplier Added",
-            `${newSupplier.name} has been added successfully.`
-        );
-
     }
 
-
-
-    // Add Supplier events
     if (addSupplierBtn) {
         addSupplierBtn.addEventListener("click", openAddSupplier);
     }
@@ -703,20 +535,14 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.target === addSupplierModal) {
                 closeAddSupplier();
             }
-
         });
-
     }
 
-
-
     /* =========================================
-       9. SUPPLIER DETAILS MODAL
+       10. SUPPLIER DETAILS
     ========================================= */
 
-
-    // Display supplier's mock product list
-    function displaySupplierProducts(supplier) {
+    function displaySupplierProducts(products) {
 
         const productsList = document.getElementById(
             "modalSupplierProductsList"
@@ -730,41 +556,22 @@ document.addEventListener("DOMContentLoaded", function () {
             "emptySupplierProducts"
         );
 
+        if (!productsList || !productCount || !emptyMessage) return;
 
-        if (!productsList || !productCount || !emptyMessage) {
-
-            console.error("Supplier product section elements are missing.");
-            return;
-
-        }
-
-
-        const productItems = supplier.productItems || [];
-
-
-        // Clear previous supplier products
         productsList.innerHTML = "";
 
-
-        // Update displayed sample product count
         productCount.textContent =
-            `${productItems.length} Sample ${productItems.length === 1 ? "Product" : "Products"}`;
+            `${products.length} ${products.length === 1 ? "Product" : "Products"}`;
 
-
-        // Handle empty product list
-        if (productItems.length === 0) {
+        if (products.length === 0) {
 
             emptyMessage.hidden = false;
             return;
-
         }
-
 
         emptyMessage.hidden = true;
 
-
-        // Generate product items
-        productItems.forEach(function (productName) {
+        products.forEach(function (product) {
 
             const productItem = document.createElement("div");
 
@@ -776,107 +583,112 @@ document.addEventListener("DOMContentLoaded", function () {
                 </div>
 
                 <span class="supplier-product-name">
-                    ${escapeHTML(productName)}
+                    ${escapeHTML(product.name)}
                 </span>
             `;
 
             productsList.appendChild(productItem);
-
         });
-
     }
 
+    async function openSupplierDetails(supplierId) {
 
+        if (!supplierDetailsModal) return;
 
-    // Open Supplier Details Modal
-    function openSupplierDetails(supplierId) {
+        try {
 
-        const supplier = suppliers.find(function (item) {
-            return item.id === supplierId;
-        });
+            const result = await apiRequest(
+                `/suppliers/${supplierId}`
+            );
 
+            const supplier = result.supplier;
 
-        if (!supplier || !supplierDetailsModal) return;
+            const avatar = document.getElementById("modalSupplierAvatar");
+            const nameElement = document.getElementById("modalSupplierName");
+            const idElement = document.getElementById("modalSupplierId");
+            const categoryElement = document.getElementById("modalSupplierCategory");
+            const phoneElement = document.getElementById("modalSupplierPhone");
+            const productsElement = document.getElementById("modalSupplierProducts");
+            const statusElement = document.getElementById("modalSupplierStatus");
+            const contactElement = document.getElementById("modalSupplierContactPerson");
+            const emailElement = document.getElementById("modalSupplierEmail");
+            const addressElement = document.getElementById("modalSupplierAddress");
+            const purchaseValueElement = document.getElementById("modalSupplierPurchaseValue");
 
+            if (avatar) {
+                avatar.textContent = supplier.supplier_name.charAt(0).toUpperCase();
+            }
 
-        const avatar = document.getElementById("modalSupplierAvatar");
-        const nameElement = document.getElementById("modalSupplierName");
-        const idElement = document.getElementById("modalSupplierId");
-        const categoryElement = document.getElementById("modalSupplierCategory");
-        const phoneElement = document.getElementById("modalSupplierPhone");
-        const productsElement = document.getElementById("modalSupplierProducts");
-        const statusElement = document.getElementById("modalSupplierStatus");
-        const contactElement = document.getElementById("modalSupplierContactPerson");
-        const emailElement = document.getElementById("modalSupplierEmail");
-        const addressElement = document.getElementById("modalSupplierAddress");
+            if (nameElement) {
+                nameElement.textContent = supplier.supplier_name;
+            }
 
+            if (idElement) {
+                idElement.textContent =
+                    "SUP-" + String(supplier.id).padStart(3, "0");
+            }
 
-        if (avatar) {
-            avatar.textContent = supplier.name.charAt(0).toUpperCase();
+            if (categoryElement) {
+                categoryElement.textContent = supplier.category;
+            }
+
+            if (phoneElement) {
+                phoneElement.textContent = supplier.phone;
+            }
+
+            if (productsElement) {
+                productsElement.textContent = supplier.product_count;
+            }
+
+            if (statusElement) {
+
+                statusElement.textContent = supplier.status;
+
+                statusElement.className = "supplier-status " +
+                    (supplier.status === "Active"
+                        ? "active-status"
+                        : "inactive-status");
+            }
+
+            if (contactElement) {
+                contactElement.textContent =
+                    supplier.contact_person || "Not provided";
+            }
+
+            if (emailElement) {
+                emailElement.textContent =
+                    supplier.email || "Not provided";
+            }
+
+            if (addressElement) {
+                addressElement.textContent =
+                    supplier.address || "Not provided";
+            }
+
+            if (purchaseValueElement) {
+                purchaseValueElement.textContent = "Not available";
+            }
+
+            displaySupplierProducts(supplier.products || []);
+
+            previousFocusedElement = document.activeElement;
+
+            showModal(supplierDetailsModal);
+
+            if (closeSupplierModal) {
+                closeSupplierModal.focus();
+            }
+
+        } catch (error) {
+
+            showSupplierToast(
+                "error",
+                "Unable to Load Details",
+                error.message
+            );
         }
-
-        if (nameElement) {
-            nameElement.textContent = supplier.name;
-        }
-
-        if (idElement) {
-            idElement.textContent = "SUP-" + String(supplier.id).padStart(3, "0");
-        }
-
-        if (categoryElement) {
-            categoryElement.textContent = supplier.category;
-        }
-
-        if (phoneElement) {
-            phoneElement.textContent = supplier.phone;
-        }
-
-        if (productsElement) {
-            productsElement.textContent = supplier.products;
-        }
-
-        if (statusElement) {
-
-            statusElement.textContent = supplier.status;
-
-            statusElement.className = "supplier-status " +
-                (supplier.status === "Active"
-                    ? "active-status"
-                    : "inactive-status");
-
-        }
-
-        if (contactElement) {
-            contactElement.textContent = supplier.contactPerson || "Not provided";
-        }
-
-        if (emailElement) {
-            emailElement.textContent = supplier.email || "Not provided";
-        }
-
-        if (addressElement) {
-            addressElement.textContent = supplier.address || "Not provided";
-        }
-
-
-        // Display supplier's mock products
-        displaySupplierProducts(supplier);
-
-
-        previousFocusedElement = document.activeElement;
-
-        showModal(supplierDetailsModal);
-
-
-        if (closeSupplierModal) {
-            closeSupplierModal.focus();
-        }
-
     }
 
-
-
-    // Close Supplier Details Modal
     function closeSupplierDetails() {
 
         if (!supplierDetailsModal) return;
@@ -884,26 +696,17 @@ document.addEventListener("DOMContentLoaded", function () {
         hideModal(supplierDetailsModal);
 
         restorePreviousFocus();
-
     }
 
-
-
     /* =========================================
-       10. EDIT SUPPLIER FUNCTIONALITY
+       11. EDIT SUPPLIER
     ========================================= */
 
-
-    // Open Edit Supplier Modal
     function openEditSupplier(supplierId) {
 
-        const supplier = suppliers.find(function (item) {
-            return item.id === supplierId;
-        });
-
+        const supplier = getSupplierById(supplierId);
 
         if (!supplier || !editSupplierModal || !editSupplierForm) return;
-
 
         const nameInput = document.getElementById("editSupplierName");
         const contactInput = document.getElementById("editSupplierContactPerson");
@@ -914,7 +717,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const productsInput = document.getElementById("editSupplierProducts");
         const statusInput = document.getElementById("editSupplierStatus");
 
-
         if (
             !nameInput ||
             !contactInput ||
@@ -922,41 +724,35 @@ document.addEventListener("DOMContentLoaded", function () {
             !phoneInput ||
             !emailInput ||
             !addressInput ||
-            !productsInput ||
             !statusInput
         ) {
-
             console.error("Edit Supplier form fields are missing.");
             return;
-
         }
-
 
         editingSupplierId = supplierId;
 
-
-        // Populate all Edit form fields
         nameInput.value = supplier.name;
         contactInput.value = supplier.contactPerson || "";
         categoryInput.value = supplier.category;
         phoneInput.value = supplier.phone;
         emailInput.value = supplier.email || "";
         addressInput.value = supplier.address || "";
-        productsInput.value = supplier.products;
         statusInput.value = supplier.status;
 
+        // Product count comes from linked database products.
+        if (productsInput) {
+            productsInput.value = supplier.products || 0;
+            productsInput.readOnly = true;
+        }
 
         previousFocusedElement = document.activeElement;
 
         showModal(editSupplierModal);
 
         nameInput.focus();
-
     }
 
-
-
-    // Close Edit Supplier Modal
     function closeEditSupplier() {
 
         if (!editSupplierModal) return;
@@ -965,34 +761,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
         editingSupplierId = null;
 
-
         if (editSupplierForm) {
             editSupplierForm.reset();
         }
 
-
         restorePreviousFocus();
-
     }
 
-
-
-    // Save Edited Supplier
-    function saveEditedSupplier(event) {
+    async function saveEditedSupplier(event) {
 
         event.preventDefault();
 
-
         if (editingSupplierId === null) return;
-
-
-        const supplier = suppliers.find(function (item) {
-            return item.id === editingSupplierId;
-        });
-
-
-        if (!supplier) return;
-
 
         const nameInput = document.getElementById("editSupplierName");
         const contactInput = document.getElementById("editSupplierContactPerson");
@@ -1000,9 +780,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const phoneInput = document.getElementById("editSupplierPhone");
         const emailInput = document.getElementById("editSupplierEmail");
         const addressInput = document.getElementById("editSupplierAddress");
-        const productsInput = document.getElementById("editSupplierProducts");
         const statusInput = document.getElementById("editSupplierStatus");
-
 
         if (
             !nameInput ||
@@ -1011,53 +789,44 @@ document.addEventListener("DOMContentLoaded", function () {
             !phoneInput ||
             !emailInput ||
             !addressInput ||
-            !productsInput ||
             !statusInput
         ) {
-
             console.error("Edit Supplier form fields are missing.");
             return;
-
         }
 
+        const name = nameInput.value.trim();
+        const contactPerson = contactInput.value.trim();
+        const category = categoryInput.value;
+        const phone = phoneInput.value.trim();
+        const email = emailInput.value.trim();
+        const address = addressInput.value.trim();
+        const status = statusInput.value;
 
-        const updatedName = nameInput.value.trim();
-        const updatedContactPerson = contactInput.value.trim();
-        const updatedCategory = categoryInput.value.trim();
-        const updatedPhone = phoneInput.value.trim();
-        const updatedEmail = emailInput.value.trim();
-        const updatedAddress = addressInput.value.trim();
-        const updatedProducts = Number(productsInput.value);
-        const updatedStatus = statusInput.value;
-
-
-        // Validate required fields
-        if (
-            !updatedName ||
-            !updatedContactPerson ||
-            !updatedCategory ||
-            !updatedPhone ||
-            !updatedEmail ||
-            !updatedAddress ||
-            productsInput.value.trim() === "" ||
-            !Number.isInteger(updatedProducts) ||
-            updatedProducts < 0 ||
-            !["Active", "Inactive"].includes(updatedStatus)
-        ) {
+        if (!name || !contactPerson || !phone || !category || !status) {
 
             showSupplierToast(
                 "warning",
-                "Invalid Information",
-                "Please enter valid supplier information."
+                "Missing Information",
+                "Please fill in all required supplier fields."
             );
 
             return;
-
         }
 
+        if (!isValidPhone(phone)) {
 
-        // Validate email
-        if (!isValidEmail(updatedEmail)) {
+            showSupplierToast(
+                "error",
+                "Invalid Phone",
+                "Please enter a valid 10-digit phone number."
+            );
+
+            phoneInput.focus();
+            return;
+        }
+
+        if (!isValidEmail(email)) {
 
             showSupplierToast(
                 "error",
@@ -1067,81 +836,60 @@ document.addEventListener("DOMContentLoaded", function () {
 
             emailInput.focus();
             return;
-
         }
 
+        const submitButton = editSupplierForm.querySelector(
+            'button[type="submit"]'
+        );
 
-        // Validate phone
-        if (!isValidPhone(updatedPhone)) {
+        if (submitButton) submitButton.disabled = true;
+
+        try {
+
+            const formData = new FormData(editSupplierForm);
+
+            const result = await apiRequest(
+                `/suppliers/${editingSupplierId}/update`,
+                {
+                    method: "POST",
+                    body: formData
+                }
+            );
+
+            closeEditSupplier();
+
+            await loadSuppliers();
+
+            showSupplierToast(
+                "success",
+                "Supplier Updated",
+                result.message || "Supplier updated successfully."
+            );
+
+        } catch (error) {
 
             showSupplierToast(
                 "error",
-                "Invalid Phone Number",
-                "Please enter a valid phone number containing 10 to 15 digits."
+                "Update Failed",
+                error.message
             );
 
-            phoneInput.focus();
-            return;
+        } finally {
 
+            if (submitButton) submitButton.disabled = false;
         }
-
-
-        // Update supplier object
-        supplier.name = updatedName;
-        supplier.contactPerson = updatedContactPerson;
-        supplier.category = updatedCategory;
-        supplier.phone = updatedPhone;
-        supplier.email = updatedEmail;
-        supplier.address = updatedAddress;
-        supplier.products = updatedProducts;
-        supplier.status = updatedStatus;
-
-
-        // Refresh table and summary cards
-        searchSuppliers();
-        updateSummaryCards();
-
-
-        closeEditSupplier();
-
-
-        // Success notification
-        showSupplierToast(
-            "success",
-            "Supplier Updated",
-            `${supplier.name} has been updated successfully.`
-        );
-
     }
 
-
-
-    // Edit Supplier events
     if (editSupplierForm) {
-
-        editSupplierForm.addEventListener(
-            "submit",
-            saveEditedSupplier
-        );
-
+        editSupplierForm.addEventListener("submit", saveEditedSupplier);
     }
 
     if (closeEditSupplierModal) {
-
-        closeEditSupplierModal.addEventListener(
-            "click",
-            closeEditSupplier
-        );
-
+        closeEditSupplierModal.addEventListener("click", closeEditSupplier);
     }
 
     if (cancelEditSupplier) {
-
-        cancelEditSupplier.addEventListener(
-            "click",
-            closeEditSupplier
-        );
-
+        cancelEditSupplier.addEventListener("click", closeEditSupplier);
     }
 
     if (editSupplierModal) {
@@ -1151,125 +899,90 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.target === editSupplierModal) {
                 closeEditSupplier();
             }
-
         });
-
     }
 
-
-
     /* =========================================
-       11. DELETE SUPPLIER FUNCTIONALITY
+       12. DELETE SUPPLIER
     ========================================= */
 
     async function deleteSupplier(supplierId) {
 
-        const supplier = suppliers.find(function (item) {
-            return item.id === supplierId;
-        });
-
+        const supplier = getSupplierById(supplierId);
 
         if (!supplier) return;
 
-
-        // Show custom confirmation dialog
         const confirmation = await showSupplierConfirm(
             "Delete Supplier?",
-            `Are you sure you want to delete "${supplier.name}"? This action cannot be undone.`
+            `Are you sure you want to delete "${supplier.name}"? Its linked products will be kept but unlinked from this supplier.`
         );
 
-
-        // Stop if user cancels
         if (!confirmation) return;
 
+        try {
 
-        // Remove supplier
-        suppliers = suppliers.filter(function (item) {
-            return item.id !== supplierId;
-        });
+            const result = await apiRequest(
+                `/suppliers/${supplierId}/delete`,
+                {
+                    method: "POST"
+                }
+            );
 
+            await loadSuppliers();
 
-        // Refresh directory and summary
-        searchSuppliers();
-        updateSummaryCards();
+            showSupplierToast(
+                "success",
+                "Supplier Deleted",
+                result.message || `${supplier.name} has been deleted.`
+            );
 
+        } catch (error) {
 
-        // Success notification
-        showSupplierToast(
-            "success",
-            "Supplier Deleted",
-            `${supplier.name} has been deleted successfully.`
-        );
-
+            showSupplierToast(
+                "error",
+                "Delete Failed",
+                error.message
+            );
+        }
     }
 
-
-
     /* =========================================
-       12. SUPPLIER TABLE ACTION HANDLING
+       13. TABLE ACTION HANDLING
     ========================================= */
 
     supplierTableBody.addEventListener("click", function (event) {
 
         const actionButton = event.target.closest("button[data-id]");
 
-
         if (!actionButton || !supplierTableBody.contains(actionButton)) return;
-
 
         const supplierId = Number(actionButton.dataset.id);
 
-
         if (!Number.isInteger(supplierId)) return;
 
-
-        // VIEW SUPPLIER
         if (actionButton.classList.contains("view-btn")) {
-
             openSupplierDetails(supplierId);
-
         }
 
-
-        // EDIT SUPPLIER
         else if (actionButton.classList.contains("edit-btn")) {
-
             openEditSupplier(supplierId);
-
         }
 
-
-        // DELETE SUPPLIER
         else if (actionButton.classList.contains("delete-btn")) {
-
             deleteSupplier(supplierId);
-
         }
-
     });
 
-
-
     /* =========================================
-       13. SUPPLIER DETAILS MODAL EVENTS
+       14. DETAILS MODAL EVENTS
     ========================================= */
 
     if (closeSupplierModal) {
-
-        closeSupplierModal.addEventListener(
-            "click",
-            closeSupplierDetails
-        );
-
+        closeSupplierModal.addEventListener("click", closeSupplierDetails);
     }
 
     if (doneSupplierModal) {
-
-        doneSupplierModal.addEventListener(
-            "click",
-            closeSupplierDetails
-        );
-
+        doneSupplierModal.addEventListener("click", closeSupplierDetails);
     }
 
     if (supplierDetailsModal) {
@@ -1279,60 +992,34 @@ document.addEventListener("DOMContentLoaded", function () {
             if (event.target === supplierDetailsModal) {
                 closeSupplierDetails();
             }
-
         });
-
     }
 
-
-
     /* =========================================
-       14. ESCAPE KEY HANDLING
+       15. ESCAPE KEY
     ========================================= */
 
     document.addEventListener("keydown", function (event) {
 
         if (event.key !== "Escape") return;
 
-
-        if (
-            addSupplierModal &&
-            addSupplierModal.classList.contains("show")
-        ) {
-
+        if (addSupplierModal?.classList.contains("show")) {
             closeAddSupplier();
-
         }
 
-        else if (
-            supplierDetailsModal &&
-            supplierDetailsModal.classList.contains("show")
-        ) {
-
+        else if (supplierDetailsModal?.classList.contains("show")) {
             closeSupplierDetails();
-
         }
 
-        else if (
-            editSupplierModal &&
-            editSupplierModal.classList.contains("show")
-        ) {
-
+        else if (editSupplierModal?.classList.contains("show")) {
             closeEditSupplier();
-
         }
-
     });
 
-
-
     /* =========================================
-       15. INITIALIZE SUPPLIER DIRECTORY
+       16. INITIALIZE DIRECTORY
     ========================================= */
 
-    displaySuppliers(suppliers);
-
-    updateSummaryCards();
-
+    loadSuppliers();
 
 });

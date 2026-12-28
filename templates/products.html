@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -7,19 +8,15 @@
 
     <title>Products | GreenLeaf Grocers</title>
 
-    <!-- Shared Dashboard CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/dashboard.css') }}">
 
-    <!-- Products CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/products.css') }}">
 
-    <!-- Notification CSS -->
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/notifications.css') }}">
 
-    <!-- Font Awesome -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
@@ -58,7 +55,6 @@
                     <div class="summary-icon total-icon">
                         <i class="fas fa-boxes"></i>
                     </div>
-
                     <div class="summary-content">
                         <p>Total Products</p>
                         <h3 id="totalProducts">0</h3>
@@ -70,7 +66,6 @@
                     <div class="summary-icon low-stock-icon">
                         <i class="fas fa-exclamation-triangle"></i>
                     </div>
-
                     <div class="summary-content">
                         <p>Low Stock</p>
                         <h3 id="lowStockProducts">0</h3>
@@ -82,7 +77,6 @@
                     <div class="summary-icon out-of-stock-icon">
                         <i class="fas fa-box-open"></i>
                     </div>
-
                     <div class="summary-content">
                         <p>Out of Stock</p>
                         <h3 id="outOfStockProducts">0</h3>
@@ -94,7 +88,6 @@
                     <div class="summary-icon value-icon">
                         <i class="fas fa-indian-rupee-sign"></i>
                     </div>
-
                     <div class="summary-content">
                         <p>Total Inventory Value</p>
                         <h3 id="totalInventoryValue">—</h3>
@@ -193,19 +186,37 @@
 
                         <tbody id="productTableBody">
 
-                            <!-- Sample Product 1 -->
+                            {% for product in products %}
+
                             <tr
-                                data-product-id="GL-PROD-001"
-                                data-category="Dairy"
-                                data-stock="4"
-                                data-reorder="10"
-                                data-expiry="2026-12-10"
+                                data-product-id="{{ product.sku }}"
+                                data-db-id="{{ product.id }}"
+                                data-category="{{ product.category }}"
+                                data-stock="{{ product.stock_quantity }}"
+                                data-reorder="{{ product.min_stock_level }}"
+                                data-brand="{{ product.brand or '' }}"
+                                data-barcode="{{ product.barcode or '' }}"
+                                data-purchase-cost="{{ product.purchase_price }}"
+                                data-mrp="{{ product.mrp }}"
+                                data-gst="{{ product.gst }}"
+                                data-unit="{{ product.unit }}"
+                                data-reorder-quantity="{{ product.reorder_quantity }}"
+                                data-supplier="{{ product.supplier_id or '' }}"
+                                data-status="{{ product.status|lower }}"
+                                data-expiry="{{ product.expiry_date.isoformat() if product.expiry_date else '' }}"
                             >
-                                <td>Milk 1L</td>
-                                <td>Dairy</td>
-                                <td>₹60</td>
+
+                                <td>{{ product.product_name }}</td>
+
+                                <td>{{ product.category }}</td>
+
+                                <td>₹{{ "%.2f"|format(product.selling_price) }}</td>
+
                                 <td></td>
-                                <td>10 Dec 2026</td>
+
+                                <td>
+                                    {{ product.expiry_date.strftime('%d %b %Y') if product.expiry_date else '—' }}
+                                </td>
 
                                 <td>
                                     <button class="action-btn edit-btn"
@@ -218,63 +229,10 @@
                                         Delete
                                     </button>
                                 </td>
+
                             </tr>
 
-
-                            <!-- Sample Product 2 -->
-                            <tr
-                                data-product-id="GL-PROD-002"
-                                data-category="Bakery"
-                                data-stock="3"
-                                data-reorder="5"
-                                data-expiry="2026-12-05"
-                            >
-                                <td>Brown Bread</td>
-                                <td>Bakery</td>
-                                <td>₹40</td>
-                                <td></td>
-                                <td>05 Dec 2026</td>
-
-                                <td>
-                                    <button class="action-btn edit-btn"
-                                            type="button">
-                                        Edit
-                                    </button>
-
-                                    <button class="action-btn delete-btn"
-                                            type="button">
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
-
-
-                            <!-- Sample Product 3 -->
-                            <tr
-                                data-product-id="GL-PROD-003"
-                                data-category="Grocery"
-                                data-stock="25"
-                                data-reorder="10"
-                                data-expiry="2027-06-15"
-                            >
-                                <td>Cooking Oil 1L</td>
-                                <td>Grocery</td>
-                                <td>₹150</td>
-                                <td></td>
-                                <td>15 Jun 2027</td>
-
-                                <td>
-                                    <button class="action-btn edit-btn"
-                                            type="button">
-                                        Edit
-                                    </button>
-
-                                    <button class="action-btn delete-btn"
-                                            type="button">
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
+                            {% endfor %}
 
 
                             <!-- Empty Search Message -->
@@ -325,7 +283,10 @@
                     </div>
 
 
-                    <form id="productForm" novalidate>
+                    <form id="productForm"
+                          method="POST"
+                          action="{{ url_for('products') }}"
+                          novalidate>
 
                         <!-- Basic Information -->
                         <div class="form-section">
@@ -349,8 +310,9 @@
                                     <input
                                         type="text"
                                         id="productName"
+                                        name="product_name"
                                         placeholder="e.g. Milk 1L"
-                                        maxlength="100"
+                                        maxlength="150"
                                         required
                                     >
                                 </div>
@@ -360,6 +322,7 @@
                                     <input
                                         type="text"
                                         id="productBrand"
+                                        name="brand"
                                         placeholder="e.g. Amul"
                                     >
                                 </div>
@@ -369,13 +332,18 @@
                                     <input
                                         type="text"
                                         id="productBarcode"
+                                        name="barcode"
                                         placeholder="e.g. 123456789"
                                     >
                                 </div>
 
                                 <div class="form-group">
                                     <label for="productCategory">Category *</label>
-                                    <select id="productCategory" required>
+                                    <select
+                                        id="productCategory"
+                                        name="category"
+                                        required
+                                    >
                                         <option value="">Select Category</option>
                                         <option value="Dairy">Dairy</option>
                                         <option value="Bakery">Bakery</option>
@@ -400,6 +368,7 @@
                                     <input
                                         type="number"
                                         id="purchaseCost"
+                                        name="purchase_price"
                                         min="0"
                                         step="0.01"
                                         required
@@ -411,6 +380,7 @@
                                     <input
                                         type="number"
                                         id="sellingPrice"
+                                        name="selling_price"
                                         min="0"
                                         step="0.01"
                                         required
@@ -422,6 +392,7 @@
                                     <input
                                         type="number"
                                         id="productMRP"
+                                        name="mrp"
                                         min="0"
                                         step="0.01"
                                         required
@@ -430,8 +401,7 @@
 
                                 <div class="form-group">
                                     <label for="productGST">GST / TAX (%)</label>
-                                    <select id="productGST">
-                                        <option value="">Select GST</option>
+                                    <select id="productGST" name="gst">
                                         <option value="0">0%</option>
                                         <option value="5">5%</option>
                                         <option value="12">12%</option>
@@ -457,6 +427,7 @@
                                     <input
                                         type="number"
                                         id="openingStock"
+                                        name="stock_quantity"
                                         min="0"
                                         step="1"
                                         required
@@ -465,7 +436,11 @@
 
                                 <div class="form-group">
                                     <label for="productUnit">Unit of Measure *</label>
-                                    <select id="productUnit" required>
+                                    <select
+                                        id="productUnit"
+                                        name="unit"
+                                        required
+                                    >
                                         <option value="">Select Unit</option>
                                         <option value="piece">Piece</option>
                                         <option value="kg">Kilogram (kg)</option>
@@ -481,6 +456,7 @@
                                     <input
                                         type="number"
                                         id="reorderLevel"
+                                        name="min_stock_level"
                                         min="0"
                                         step="1"
                                         required
@@ -492,6 +468,7 @@
                                     <input
                                         type="number"
                                         id="reorderQuantity"
+                                        name="reorder_quantity"
                                         min="1"
                                         step="1"
                                         value="10"
@@ -501,17 +478,32 @@
 
                                 <div class="form-group">
                                     <label for="productSupplier">Preferred Supplier</label>
-                                    <select id="productSupplier">
-                                        <option value="">Select Supplier</option>
-                                        <option value="Green Valley Supplier">Green Valley Supplier</option>
-                                        <option value="Fresh Farm Distributors">Fresh Farm Distributors</option>
-                                        <option value="Himachal Farms">Himachal Farms</option>
+                                    <select
+                                        id="productSupplier"
+                                        name="supplier_id"
+                                    >
+                                        <option value="">No supplier selected</option>
+
+                                        {% for supplier in suppliers %}
+                                        <option value="{{ supplier.id }}">
+                                            {{ supplier.supplier_name }}
+                                        </option>
+                                        {% else %}
+                                        <option value="" disabled>
+                                            No suppliers available
+                                        </option>
+                                        {% endfor %}
+
                                     </select>
                                 </div>
 
                                 <div class="form-group">
                                     <label for="productExpiry">Expiry Date</label>
-                                    <input type="date" id="productExpiry">
+                                    <input
+                                        type="date"
+                                        id="productExpiry"
+                                        name="expiry_date"
+                                    >
                                 </div>
 
                             </div>
@@ -528,7 +520,10 @@
 
                                 <div class="form-group">
                                     <label for="productStatus">Status</label>
-                                    <select id="productStatus">
+                                    <select
+                                        id="productStatus"
+                                        name="status"
+                                    >
                                         <option value="active">Active</option>
                                         <option value="inactive">Inactive</option>
                                     </select>
@@ -573,10 +568,7 @@
 </div>
 
 
-<!-- Shared Notification JavaScript -->
 <script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
-
-<!-- Products JavaScript -->
 <script src="{{ url_for('static', filename='js/products.js') }}" defer></script>
 
 </body>
