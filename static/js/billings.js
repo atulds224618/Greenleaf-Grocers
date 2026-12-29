@@ -1,6 +1,8 @@
+
 /* =========================================
    GREENLEAF GROCERS
    BILLING PAGE JAVASCRIPT
+   DATABASE CONNECTED VERSION
 ========================================= */
 
 document.addEventListener("DOMContentLoaded", function () {
@@ -9,30 +11,20 @@ document.addEventListener("DOMContentLoaded", function () {
        1. INITIALIZE ELEMENTS
     ========================================= */
 
-    // Product search
     const productSearch = document.getElementById("productSearch");
     const productGrid = document.getElementById("productGrid");
     const productCount = document.getElementById("productCount");
     const emptyProducts = document.getElementById("emptyProducts");
-
-    // Category filter
     const categoryFilter = document.getElementById("categoryFilter");
-    const categoryButtons = document.querySelectorAll(".category-button");
 
-    // Product cards
-    const productCards = document.querySelectorAll(".product-card");
-
-    // Cart elements
     const cartItems = document.getElementById("cartItems");
     const emptyCart = document.getElementById("emptyCart");
     const cartItemCount = document.getElementById("cartItemCount");
     const clearCartButton = document.getElementById("clearCartButton");
 
-    // Customer details
     const customerName = document.getElementById("customerName");
     const customerPhone = document.getElementById("customerPhone");
 
-    // Billing calculation elements
     const subtotalAmount = document.getElementById("subtotalAmount");
     const discountType = document.getElementById("discountType");
     const discountValue = document.getElementById("discountValue");
@@ -40,25 +32,21 @@ document.addEventListener("DOMContentLoaded", function () {
     const gstAmount = document.getElementById("gstAmount");
     const grandTotal = document.getElementById("grandTotal");
 
-    // Payment elements
     const paymentOptions = document.querySelectorAll(
         'input[name="paymentMethod"]'
     );
 
     const paymentOptionLabels = document.querySelectorAll(".payment-option");
 
-    // Checkout buttons
     const previewInvoiceButton = document.getElementById("previewInvoiceButton");
     const completeSaleButton = document.getElementById("completeSaleButton");
     const newSaleButton = document.getElementById("newSaleButton");
 
-    // Invoice modal elements
     const invoiceModal = document.getElementById("invoiceModal");
     const closeInvoiceModal = document.getElementById("closeInvoiceModal");
     const closeInvoiceButton = document.getElementById("closeInvoiceButton");
     const printInvoiceButton = document.getElementById("printInvoiceButton");
 
-    // Invoice details
     const invoiceNumber = document.getElementById("invoiceNumber");
     const invoiceDate = document.getElementById("invoiceDate");
     const invoiceCustomer = document.getElementById("invoiceCustomer");
@@ -70,17 +58,16 @@ document.addEventListener("DOMContentLoaded", function () {
     const invoiceGrandTotal = document.getElementById("invoiceGrandTotal");
     const invoicePayment = document.getElementById("invoicePayment");
 
-    // Store cart products
+    /* =========================================
+       2. INITIALIZE VARIABLES
+    ========================================= */
+
     const cart = new Map();
 
+    let products = [];
     let selectedCategory = "All";
-    let invoiceCounter = 1;
     let saleCompleted = false;
-
-
-    /* =========================================
-       1.1 INITIALIZE NOTIFICATION SYSTEM
-    ========================================= */
+    let isProcessingSale = false;
 
     const notifications = window.GreenLeafNotifications;
 
@@ -95,28 +82,370 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-
     /* =========================================
-       2. DISPLAY CURRENT DATE
+       3. DISPLAY CURRENT DATE
     ========================================= */
 
     const currentDate = document.getElementById("currentDate");
 
     if (currentDate) {
-
-        const today = new Date();
-
-        currentDate.textContent = today.toLocaleDateString("en-IN", {
+        currentDate.textContent = new Date().toLocaleDateString("en-IN", {
             day: "numeric",
             month: "short",
             year: "numeric"
         });
+    }
+
+    /* =========================================
+       4. FORMAT CURRENCY
+    ========================================= */
+
+    function formatCurrency(amount) {
+
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }).format(amount);
 
     }
 
+    /* =========================================
+       5. ROUND MONEY
+    ========================================= */
+
+    function roundMoney(amount) {
+
+        return Math.round((amount + Number.EPSILON) * 100) / 100;
+
+    }
 
     /* =========================================
-       3. PRODUCT SEARCH & CATEGORY FILTER
+       6. LOAD PRODUCTS FROM DATABASE API
+    ========================================= */
+
+    async function loadProducts() {
+
+        productGrid.innerHTML = "";
+        productGrid.hidden = false;
+        emptyProducts.hidden = true;
+
+        productCount.textContent = "Loading products...";
+
+        const loadingMessage = document.createElement("p");
+
+        loadingMessage.className = "loading-products";
+        loadingMessage.textContent = "Loading products from your inventory...";
+
+        productGrid.appendChild(loadingMessage);
+
+        try {
+
+            const response = await fetch("/api/billing/products");
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to load products."
+                );
+            }
+
+            products = data.products || [];
+
+            productGrid.innerHTML = "";
+
+            if (products.length === 0) {
+
+                productCount.textContent = "0 Products";
+                productGrid.hidden = true;
+                emptyProducts.hidden = false;
+
+                return;
+
+            }
+
+            renderCategoryButtons();
+            renderProducts();
+
+        } catch (error) {
+
+            console.error("Product loading error:", error);
+
+            productGrid.innerHTML = "";
+
+            productCount.textContent = "Products unavailable";
+            productGrid.hidden = true;
+            emptyProducts.hidden = false;
+
+            const message = emptyProducts.querySelector("p");
+
+            if (message) {
+                message.textContent =
+                    "Unable to load products. Please refresh the page and try again.";
+            }
+
+            notifications.showToast(
+                "error",
+                "Products Could Not Load",
+                "Please check your connection and try again."
+            );
+
+        }
+
+    }
+
+    /* =========================================
+       7. GENERATE CATEGORY FILTER BUTTONS
+    ========================================= */
+
+    function renderCategoryButtons() {
+
+        const categories = [
+            "All",
+            ...new Set(
+                products.map(function (product) {
+                    return product.category;
+                }).filter(Boolean)
+            )
+        ];
+
+        categoryFilter.innerHTML = "";
+
+        if (!categories.includes(selectedCategory)) {
+            selectedCategory = "All";
+        }
+
+        categories.forEach(function (category) {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "category-button";
+
+            if (category === selectedCategory) {
+                button.classList.add("active");
+            }
+
+            button.dataset.category = category;
+            button.textContent = category;
+
+            categoryFilter.appendChild(button);
+
+        });
+
+    }
+
+    /* =========================================
+       8. CREATE PRODUCT CARD
+       MATCHES ORIGINAL HTML AND CSS
+    ========================================= */
+
+    function createProductCard(product) {
+
+        const card = document.createElement("article");
+
+        card.className = "product-card";
+
+        card.dataset.id = String(product.id);
+        card.dataset.barcode = product.barcode || "";
+        card.dataset.name = product.name || "";
+        card.dataset.category = product.category || "";
+        card.dataset.price = product.price;
+        card.dataset.stock = product.stock;
+        card.dataset.gst = product.gst;
+
+        // Category visual settings
+        const categorySettings = {
+            grocery: {
+                emoji: "🌾",
+                color: "visual-green"
+            },
+            groceries: {
+                emoji: "🌾",
+                color: "visual-green"
+            },
+            dairy: {
+                emoji: "🥛",
+                color: "visual-blue"
+            },
+            bakery: {
+                emoji: "🍞",
+                color: "visual-yellow"
+            },
+            vegetables: {
+                emoji: "🥬",
+                color: "visual-green"
+            },
+            fruits: {
+                emoji: "🍎",
+                color: "visual-orange"
+            },
+            snacks: {
+                emoji: "🍪",
+                color: "visual-pink"
+            },
+            beverages: {
+                emoji: "🧃",
+                color: "visual-orange"
+            },
+            household: {
+                emoji: "🧼",
+                color: "visual-purple"
+            }
+        };
+
+        const categoryKey = String(product.category || "")
+            .trim()
+            .toLowerCase();
+
+        const visual = categorySettings[categoryKey] || {
+            emoji: "🛍️",
+            color: "visual-green"
+        };
+
+        // Product visual
+        const productVisual = document.createElement("div");
+
+        productVisual.className =
+            "product-visual " + visual.color;
+
+        const productEmoji = document.createElement("span");
+
+        productEmoji.className = "product-emoji";
+        productEmoji.textContent = visual.emoji;
+
+        const categoryTag = document.createElement("span");
+
+        categoryTag.className = "product-category-tag";
+        categoryTag.textContent = product.category || "Other";
+
+        productVisual.appendChild(productEmoji);
+        productVisual.appendChild(categoryTag);
+
+        // Product details
+        const productDetails = document.createElement("div");
+
+        productDetails.className = "product-details";
+
+        const productId = document.createElement("span");
+
+        productId.className = "product-id";
+        productId.textContent = product.sku || "N/A";
+
+        const productName = document.createElement("h4");
+
+        productName.textContent = product.name || "Unnamed Product";
+
+        // Stock information
+        const productStock = document.createElement("p");
+
+        productStock.className = "product-stock";
+
+        const stockDot = document.createElement("span");
+
+        stockDot.className = "stock-dot";
+
+        const stockQuantity = Number(product.stock) || 0;
+        const stockUnit = product.unit || "units";
+
+        productStock.appendChild(stockDot);
+
+        if (stockQuantity <= 0) {
+
+            productStock.classList.add("out-stock");
+
+            productStock.appendChild(
+                document.createTextNode("Out of stock")
+            );
+
+        } else if (stockQuantity <= 5) {
+
+            productStock.classList.add("low-stock");
+
+            productStock.appendChild(
+                document.createTextNode(
+                    "Only " + stockQuantity + " " + stockUnit + " left"
+                )
+            );
+
+        } else {
+
+            productStock.appendChild(
+                document.createTextNode(
+                    stockQuantity + " " + stockUnit + " available"
+                )
+            );
+
+        }
+
+        // Price and add button
+        const cardBottom = document.createElement("div");
+
+        cardBottom.className = "product-card-bottom";
+
+        const productPrice = document.createElement("strong");
+
+        productPrice.textContent = formatCurrency(
+            Number(product.price) || 0
+        );
+
+        const addButton = document.createElement("button");
+
+        addButton.type = "button";
+        addButton.className = "add-product-button";
+        addButton.textContent = "+";
+
+        addButton.setAttribute(
+            "aria-label",
+            "Add " + product.name + " to cart"
+        );
+
+        addButton.disabled = stockQuantity <= 0;
+
+        if (stockQuantity <= 0) {
+            card.classList.add("out-of-stock");
+        }
+
+        cardBottom.appendChild(productPrice);
+        cardBottom.appendChild(addButton);
+
+        // Assemble original card structure
+        productDetails.appendChild(productId);
+        productDetails.appendChild(productName);
+        productDetails.appendChild(productStock);
+        productDetails.appendChild(cardBottom);
+
+        card.appendChild(productVisual);
+        card.appendChild(productDetails);
+
+        return card;
+
+    }
+
+    /* =========================================
+       9. RENDER PRODUCTS
+    ========================================= */
+
+    function renderProducts() {
+
+        productGrid.innerHTML = "";
+
+        products.forEach(function (product) {
+
+            const card = createProductCard(product);
+
+            productGrid.appendChild(card);
+
+        });
+
+        filterProducts();
+
+    }
+
+    /* =========================================
+       10. PRODUCT SEARCH & CATEGORY FILTER
     ========================================= */
 
     function filterProducts() {
@@ -125,6 +454,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         let visibleProducts = 0;
 
+        const productCards = productGrid.querySelectorAll(".product-card");
+
         productCards.forEach(function (card) {
 
             const productName = card.dataset.name.toLowerCase();
@@ -132,10 +463,19 @@ document.addEventListener("DOMContentLoaded", function () {
             const productBarcode = card.dataset.barcode.toLowerCase();
             const productCategory = card.dataset.category.toLowerCase();
 
+            const product = products.find(function (item) {
+                return String(item.id) === productId;
+            });
+
+            const productSku = product
+                ? String(product.sku).toLowerCase()
+                : "";
+
             const matchesSearch =
                 productName.includes(searchText) ||
                 productId.includes(searchText) ||
-                productBarcode.includes(searchText);
+                productBarcode.includes(searchText) ||
+                productSku.includes(searchText);
 
             const matchesCategory =
                 selectedCategory === "All" ||
@@ -163,9 +503,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       4. SEARCH INPUT EVENT
+       11. SEARCH INPUT EVENT
     ========================================= */
 
     productSearch.addEventListener("input", function () {
@@ -174,26 +513,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       5. CATEGORY BUTTON EVENTS
+       12. CATEGORY BUTTON EVENTS
     ========================================= */
 
     categoryFilter.addEventListener("click", function (event) {
 
         const clickedButton = event.target.closest(".category-button");
 
-        if (!clickedButton) {
+        if (!clickedButton || isProcessingSale) {
             return;
         }
 
         selectedCategory = clickedButton.dataset.category;
 
-        categoryButtons.forEach(function (button) {
+        categoryFilter.querySelectorAll(".category-button").forEach(
+            function (button) {
 
-            button.classList.remove("active");
+                button.classList.remove("active");
 
-        });
+            }
+        );
 
         clickedButton.classList.add("active");
 
@@ -201,36 +541,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       6. FORMAT CURRENCY
-    ========================================= */
-
-    function formatCurrency(amount) {
-
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 2
-        }).format(amount);
-
-    }
-
-
-    /* =========================================
-       7. ROUND MONEY
-    ========================================= */
-
-    function roundMoney(amount) {
-
-        return Math.round((amount + Number.EPSILON) * 100) / 100;
-
-    }
-
-
-    /* =========================================
-       8. CREATE CART BUTTON
+       13. CREATE CART BUTTON
     ========================================= */
 
     function createCartButton(text, className, action, label) {
@@ -247,9 +559,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       9. CALCULATE BILL
+       14. CALCULATE BILL
     ========================================= */
 
     function calculateBill() {
@@ -317,32 +628,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       10. UPDATE BILL DISPLAY
+       15. UPDATE BILL DISPLAY
     ========================================= */
 
     function updateBillCalculations() {
 
         const bill = calculateBill();
 
-        subtotalAmount.textContent =
-            formatCurrency(bill.subtotal);
-
-        discountAmount.textContent =
-            formatCurrency(bill.discount);
-
-        gstAmount.textContent =
-            formatCurrency(bill.gst);
-
-        grandTotal.textContent =
-            formatCurrency(bill.grandTotal);
+        subtotalAmount.textContent = formatCurrency(bill.subtotal);
+        discountAmount.textContent = formatCurrency(bill.discount);
+        gstAmount.textContent = formatCurrency(bill.gst);
+        grandTotal.textContent = formatCurrency(bill.grandTotal);
 
     }
 
-
     /* =========================================
-       11. UPDATE CHECKOUT BUTTONS
+       16. UPDATE CHECKOUT BUTTONS
     ========================================= */
 
     function updateCheckoutButtons() {
@@ -350,16 +652,20 @@ document.addEventListener("DOMContentLoaded", function () {
         const hasProducts = cart.size > 0;
 
         previewInvoiceButton.disabled =
-            !hasProducts;
+            !hasProducts || isProcessingSale;
 
         completeSaleButton.disabled =
-            !hasProducts || saleCompleted;
+            !hasProducts || saleCompleted || isProcessingSale;
+
+        clearCartButton.disabled =
+            cart.size === 0 || saleCompleted || isProcessingSale;
+
+        newSaleButton.disabled = isProcessingSale;
 
     }
 
-
     /* =========================================
-       12. RENDER CART
+       17. RENDER CART
     ========================================= */
 
     function renderCart() {
@@ -395,24 +701,27 @@ document.addEventListener("DOMContentLoaded", function () {
         cart.forEach(function (item) {
 
             const cartRow = document.createElement("div");
+
             cartRow.className = "cart-item";
             cartRow.dataset.id = item.id;
 
-            // Product information
             const productInfo = document.createElement("div");
+
             productInfo.className = "cart-item-info";
 
             const productName = document.createElement("h4");
+
             productName.textContent = item.name;
 
             const productId = document.createElement("p");
-            productId.textContent = item.id;
+
+            productId.textContent = item.sku;
 
             productInfo.appendChild(productName);
             productInfo.appendChild(productId);
 
-            // Quantity controls
             const quantityControls = document.createElement("div");
+
             quantityControls.className = "cart-quantity-controls";
 
             const decreaseButton = createCartButton(
@@ -423,6 +732,7 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             const quantityText = document.createElement("span");
+
             quantityText.className = "quantity-value";
             quantityText.textContent = item.quantity;
 
@@ -433,28 +743,37 @@ document.addEventListener("DOMContentLoaded", function () {
                 "Increase quantity"
             );
 
-            if (item.quantity >= item.stock) {
+            if (
+                item.quantity >= item.stock ||
+                isProcessingSale ||
+                saleCompleted
+            ) {
                 increaseButton.disabled = true;
+            }
+
+            if (isProcessingSale || saleCompleted) {
+                decreaseButton.disabled = true;
             }
 
             quantityControls.appendChild(decreaseButton);
             quantityControls.appendChild(quantityText);
             quantityControls.appendChild(increaseButton);
 
-            // Product total
             const productTotal = document.createElement("strong");
+
             productTotal.className = "cart-item-total";
 
             productTotal.textContent =
                 formatCurrency(item.price * item.quantity);
 
-            // Remove button
             const removeButton = createCartButton(
                 "×",
                 "remove-cart-item",
                 "remove",
                 "Remove " + item.name
             );
+
+            removeButton.disabled = isProcessingSale || saleCompleted;
 
             cartRow.appendChild(productInfo);
             cartRow.appendChild(quantityControls);
@@ -470,22 +789,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       13. ADD PRODUCT TO CART
+       18. ADD PRODUCT TO CART
     ========================================= */
 
     function addToCart(card) {
 
-        if (saleCompleted) {
-
-            notifications.showToast(
-                "warning",
-                "Sale Already Completed",
-                "Please start a new sale before adding more products."
-            );
+        if (saleCompleted || isProcessingSale) {
 
             return;
+
         }
 
         const productId = card.dataset.id;
@@ -493,6 +806,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const productPrice = Number(card.dataset.price);
         const productStock = Number(card.dataset.stock);
         const productGst = Number(card.dataset.gst);
+
+        const product = products.find(function (item) {
+            return String(item.id) === productId;
+        });
+
+        if (!product) {
+            return;
+        }
 
         const existingProduct = cart.get(productId);
 
@@ -522,6 +843,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 id: productId,
                 name: productName,
+                sku: product.sku,
                 price: productPrice,
                 stock: productStock,
                 gst: productGst,
@@ -535,16 +857,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       14. PRODUCT ADD BUTTON EVENT
+       19. PRODUCT ADD BUTTON EVENT
     ========================================= */
 
     productGrid.addEventListener("click", function (event) {
 
         const addButton = event.target.closest(".add-product-button");
 
-        if (!addButton || addButton.disabled) {
+        if (!addButton || addButton.disabled || isProcessingSale) {
             return;
         }
 
@@ -558,16 +879,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       15. CART QUANTITY & REMOVE EVENTS
+       20. CART QUANTITY & REMOVE EVENTS
     ========================================= */
 
     cartItems.addEventListener("click", function (event) {
 
         const clickedButton = event.target.closest("button[data-action]");
 
-        if (!clickedButton) {
+        if (!clickedButton || isProcessingSale) {
             return;
         }
 
@@ -630,14 +950,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       16. CLEAR ENTIRE CART
+       21. CLEAR ENTIRE CART
     ========================================= */
 
     clearCartButton.addEventListener("click", async function () {
 
-        if (cart.size === 0 || saleCompleted) {
+        if (cart.size === 0 || saleCompleted || isProcessingSale) {
             return;
         }
 
@@ -646,7 +965,7 @@ document.addEventListener("DOMContentLoaded", function () {
             "Are you sure you want to clear all products from the cart?"
         );
 
-        if (!confirmClear) {
+        if (!confirmClear || isProcessingSale || saleCompleted) {
             return;
         }
 
@@ -662,9 +981,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       17. DISCOUNT INPUT EVENTS
+       22. DISCOUNT INPUT EVENTS
     ========================================= */
 
     discountValue.addEventListener("input", function () {
@@ -679,14 +997,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       18. PAYMENT METHOD SELECTION
+       23. PAYMENT METHOD SELECTION
     ========================================= */
 
     paymentOptions.forEach(function (radio) {
 
         radio.addEventListener("change", function () {
+
+            if (isProcessingSale || saleCompleted) {
+                return;
+            }
 
             paymentOptionLabels.forEach(function (label) {
 
@@ -704,9 +1025,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       19. CUSTOMER VALIDATION
+       24. CUSTOMER VALIDATION
     ========================================= */
 
     function validateCustomerDetails() {
@@ -731,9 +1051,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       20. GET SELECTED PAYMENT METHOD
+       25. GET SELECTED PAYMENT METHOD
     ========================================= */
 
     function getSelectedPaymentMethod() {
@@ -746,9 +1065,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       21. GENERATE INVOICE NUMBER
+       26. GENERATE PREVIEW INVOICE NUMBER
     ========================================= */
 
     function generateInvoiceNumber() {
@@ -760,15 +1078,12 @@ document.addEventListener("DOMContentLoaded", function () {
             String(today.getMonth() + 1).padStart(2, "0") +
             String(today.getDate()).padStart(2, "0");
 
-        const numberPart = String(invoiceCounter).padStart(4, "0");
-
-        return "DEMO-" + datePart + "-" + numberPart;
+        return "PREVIEW-" + datePart;
 
     }
 
-
     /* =========================================
-       22. BUILD INVOICE
+       27. BUILD INVOICE
     ========================================= */
 
     function buildInvoice() {
@@ -780,7 +1095,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const selectedPayment = getSelectedPaymentMethod();
 
-        // Invoice metadata
         invoiceNumber.textContent = generateInvoiceNumber();
 
         invoiceDate.textContent = new Date().toLocaleString("en-IN", {
@@ -794,10 +1108,8 @@ document.addEventListener("DOMContentLoaded", function () {
         invoiceCustomer.textContent = name;
         invoicePhone.textContent = phone || "-";
 
-        // Clear previous invoice items
         invoiceItems.innerHTML = "";
 
-        // Add cart products to invoice
         cart.forEach(function (item) {
 
             const row = document.createElement("tr");
@@ -812,6 +1124,7 @@ document.addEventListener("DOMContentLoaded", function () {
             priceCell.textContent = formatCurrency(item.price);
 
             const totalCell = document.createElement("td");
+
             totalCell.textContent = formatCurrency(
                 item.price * item.quantity
             );
@@ -825,7 +1138,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         });
 
-        // Invoice totals
         invoiceSubtotal.textContent = formatCurrency(bill.subtotal);
         invoiceDiscount.textContent = formatCurrency(bill.discount);
         invoiceGst.textContent = formatCurrency(bill.gst);
@@ -835,9 +1147,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-
     /* =========================================
-       23. OPEN & CLOSE INVOICE MODAL
+       28. OPEN & CLOSE INVOICE MODAL
     ========================================= */
 
     function openInvoiceModal() {
@@ -845,7 +1156,6 @@ document.addEventListener("DOMContentLoaded", function () {
         invoiceModal.classList.add("show");
         invoiceModal.setAttribute("aria-hidden", "false");
 
-        // Move keyboard focus to the close button
         closeInvoiceModal.focus();
 
     }
@@ -855,18 +1165,14 @@ document.addEventListener("DOMContentLoaded", function () {
         invoiceModal.classList.remove("show");
         invoiceModal.setAttribute("aria-hidden", "true");
 
-        // Return focus to the Preview Invoice button
         previewInvoiceButton.focus();
 
     }
 
-    // Close using the top-right cross button
     closeInvoiceModal.addEventListener("click", closeInvoice);
 
-    // Close using the bottom Close button
     closeInvoiceButton.addEventListener("click", closeInvoice);
 
-    // Close when clicking outside the invoice
     invoiceModal.addEventListener("click", function (event) {
 
         if (event.target === invoiceModal) {
@@ -875,7 +1181,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Close using Escape key
     document.addEventListener("keydown", function (event) {
 
         if (
@@ -889,12 +1194,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       24. PREVIEW INVOICE
+       29. PREVIEW INVOICE
     ========================================= */
 
     previewInvoiceButton.addEventListener("click", function () {
+
+        if (isProcessingSale) {
+            return;
+        }
 
         if (cart.size === 0) {
 
@@ -917,9 +1225,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       25. COMPLETE SALE
+       30. COMPLETE SALE - DATABASE CONNECTED
     ========================================= */
 
     completeSaleButton.addEventListener("click", async function () {
@@ -935,7 +1242,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        if (saleCompleted) {
+        if (saleCompleted || isProcessingSale) {
             return;
         }
 
@@ -948,36 +1255,121 @@ document.addEventListener("DOMContentLoaded", function () {
             "Are you sure you want to complete this sale?"
         );
 
-        if (!confirmation) {
+        if (!confirmation || saleCompleted || isProcessingSale) {
             return;
         }
 
-        // Prevent another sale from being completed
-        if (saleCompleted) {
-            return;
-        }
+        // Lock billing controls during the request
+        isProcessingSale = true;
 
-        buildInvoice();
-
-        saleCompleted = true;
+        completeSaleButton.textContent = "Processing...";
 
         updateCheckoutButtons();
 
-        openInvoiceModal();
+        try {
 
-        invoiceCounter++;
+            // Prepare cart items for the backend
+            const saleItems = Array.from(cart.values()).map(function (item) {
 
-        notifications.showToast(
-            "success",
-            "Demo Sale Completed",
-            "Invoice generated successfully. This sale has not been saved to the database or deducted from inventory."
-        );
+                return {
+                    product_id: Number(item.id),
+                    quantity: item.quantity
+                };
+
+            });
+
+            // Prepare sale information
+            const saleData = {
+
+                customer_name: customerName.value.trim(),
+                customer_phone: customerPhone.value.trim(),
+
+                payment_method: getSelectedPaymentMethod(),
+
+                discount_type: discountType.value,
+                discount_value: Number(discountValue.value) || 0,
+
+                items: saleItems
+
+            };
+
+            // Send sale to Flask backend
+            const response = await fetch("/api/billing/sales", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(saleData)
+
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.message || "Unable to complete the sale."
+                );
+
+            }
+
+            // Build invoice using the saved cart
+            buildInvoice();
+
+            // Replace preview number with actual database invoice number
+            invoiceNumber.textContent = data.invoice_number;
+
+            // Display actual amounts calculated by the backend
+            invoiceSubtotal.textContent = formatCurrency(data.subtotal);
+            invoiceDiscount.textContent = formatCurrency(data.discount);
+            invoiceGst.textContent = formatCurrency(data.gst_amount);
+            invoiceGrandTotal.textContent = formatCurrency(data.grand_total);
+
+            // Mark sale completed after successful database response
+            saleCompleted = true;
+
+            // Open invoice
+            openInvoiceModal();
+
+            // Refresh inventory to reflect updated stock
+            await loadProducts();
+
+            notifications.showToast(
+                "success",
+                "Sale Completed Successfully!",
+                "Invoice " + data.invoice_number +
+                " has been saved and inventory has been updated."
+            );
+
+        } catch (error) {
+
+            console.error("Sale completion error:", error);
+
+            notifications.showToast(
+                "error",
+                "Sale Could Not Be Completed",
+                error.message || "Something went wrong. Please try again."
+            );
+
+        } finally {
+
+            // Unlock billing controls
+            isProcessingSale = false;
+
+            // Restore button state
+            completeSaleButton.textContent = "Complete Sale";
+
+            updateCheckoutButtons();
+
+        }
 
     });
 
-
     /* =========================================
-       26. PRINT INVOICE
+       31. PRINT INVOICE
     ========================================= */
 
     printInvoiceButton.addEventListener("click", function () {
@@ -986,12 +1378,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       27. START A NEW SALE
+       32. START A NEW SALE
     ========================================= */
 
     newSaleButton.addEventListener("click", async function () {
+
+        if (isProcessingSale) {
+            return;
+        }
 
         if (cart.size > 0 && !saleCompleted) {
 
@@ -1000,7 +1395,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "The current unsaved bill will be cleared. Do you want to continue?"
             );
 
-            if (!confirmation) {
+            if (!confirmation || isProcessingSale) {
                 return;
             }
 
@@ -1048,13 +1443,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-
     /* =========================================
-       28. INITIALIZE PAGE
+       33. INITIALIZE PAGE
     ========================================= */
 
-    filterProducts();
-
     renderCart();
+
+    loadProducts();
 
 });

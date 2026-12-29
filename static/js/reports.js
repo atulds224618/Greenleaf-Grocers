@@ -33,13 +33,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       2. CURRENT DATE
+       2. CURRENT DATE AND DATE HELPERS
     ========================================= */
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     function formatDate(date) {
+
+        if (!date || Number.isNaN(date.getTime())) {
+            return "N/A";
+        }
 
         return date.toLocaleDateString("en-IN", {
             day: "2-digit",
@@ -95,41 +99,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       3. SAMPLE REVENUE DATA
+       3. REAL REVENUE DATA FROM BACKEND
     ========================================= */
 
-    // Temporary demo data.
-    // Later this data will come from the database.
+    let salesData = [];
+    let previousSalesData = [];
 
-    const sampleSalesData = [
-        4200, 5600, 3800, 7200, 6100,
-        4900, 8500, 9200, 5400, 6800,
-        7600, 4300, 8100, 9500, 6200,
-        7100, 8800, 5200, 6700, 10300,
-        7900, 5900, 8600, 11200, 7400,
-        9300, 6500, 9800, 12000, 8900
-    ];
-
-    const salesData = [];
-
-    for (let i = 29; i >= 0; i--) {
-
-        const date = new Date(today);
-        date.setDate(today.getDate() - i);
-
-        salesData.push({
-
-            date: new Date(
-                date.getFullYear(),
-                date.getMonth(),
-                date.getDate()
-            ),
-
-            revenue: sampleSalesData[29 - i]
-
-        });
-
-    }
+    let revenueReportData = null;
+    let isRevenueLoading = false;
+    let revenueRequestId = 0;
 
 
     /* =========================================
@@ -141,8 +119,18 @@ document.addEventListener("DOMContentLoaded", function () {
         return new Intl.NumberFormat("en-IN", {
             style: "currency",
             currency: "INR",
+            maximumFractionDigits: 2
+        }).format(Number(amount) || 0);
+
+    }
+
+    function formatProductCurrency(amount) {
+
+        return new Intl.NumberFormat("en-IN", {
+            style: "currency",
+            currency: "INR",
             maximumFractionDigits: 0
-        }).format(amount);
+        }).format(Number(amount) || 0);
 
     }
 
@@ -179,8 +167,6 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
     }
-
-    // Previous period with the same number of days.
 
     function getPreviousPeriod(startDate, endDate) {
 
@@ -360,11 +346,12 @@ document.addEventListener("DOMContentLoaded", function () {
        6. GET REVENUE FOR A DATE RANGE
     ========================================= */
 
-    function getRevenueForPeriod(startDate, endDate) {
+    function getRevenueForPeriod(data, startDate, endDate) {
 
-        return salesData.filter(function (sale) {
+        return data.filter(function (sale) {
 
             return (
+                sale.date &&
                 sale.date >= startDate &&
                 sale.date <= endDate
             );
@@ -483,76 +470,65 @@ document.addEventListener("DOMContentLoaded", function () {
        10. UPDATE REVENUE SUMMARY
     ========================================= */
 
-    function updateRevenueSummary(currentData, previousData) {
+    function updateRevenueSummary(summary) {
 
-        const currentTotal = currentData.reduce(
-            (total, sale) => total + sale.revenue,
-            0
-        );
-
-        const previousTotal = previousData.reduce(
-            (total, sale) => total + sale.revenue,
-            0
-        );
+        const currentTotal = Number(summary.total_revenue || 0);
+        const previousTotal = Number(summary.previous_revenue || 0);
+        const growth = Number(summary.revenue_growth || 0);
 
         if (totalRevenueElement) {
+
             totalRevenueElement.textContent =
                 formatCurrency(currentTotal);
+
         }
 
         if (previousRevenueElement) {
+
             previousRevenueElement.textContent =
                 formatCurrency(previousTotal);
-        }
-
-        let growth = 0;
-
-        if (previousTotal > 0) {
-
-            growth = (
-                (currentTotal - previousTotal) /
-                previousTotal
-            ) * 100;
-
-        } else if (currentTotal > 0) {
-
-            growth = 100;
 
         }
 
-        const growthText =
-            (growth > 0 ? "+" : "") +
-            growth.toFixed(1) +
-            "%";
-
-        if (revenueGrowthElement) {
-            revenueGrowthElement.textContent = growthText;
+        if (!revenueGrowthElement || !growthDescriptionElement) {
+            return;
         }
 
-        if (revenueGrowthElement && growthDescriptionElement) {
+        if (previousTotal === 0 && currentTotal > 0) {
 
-            if (growth > 0) {
+            revenueGrowthElement.textContent = "New";
+            revenueGrowthElement.style.color = "#238354";
 
-                revenueGrowthElement.style.color = "#238354";
+            growthDescriptionElement.textContent =
+                "New revenue generated in this period";
 
-                growthDescriptionElement.textContent =
-                    "Increase compared with previous period";
+        } else if (growth > 0) {
 
-            } else if (growth < 0) {
+            revenueGrowthElement.textContent =
+                "+" + growth.toFixed(1) + "%";
 
-                revenueGrowthElement.style.color = "#d84f55";
+            revenueGrowthElement.style.color = "#238354";
 
-                growthDescriptionElement.textContent =
-                    "Decrease compared with previous period";
+            growthDescriptionElement.textContent =
+                "Increase compared with previous period";
 
-            } else {
+        } else if (growth < 0) {
 
-                revenueGrowthElement.style.color = "#758b82";
+            revenueGrowthElement.textContent =
+                growth.toFixed(1) + "%";
 
-                growthDescriptionElement.textContent =
-                    "No revenue change compared with previous period";
+            revenueGrowthElement.style.color = "#d84f55";
 
-            }
+            growthDescriptionElement.textContent =
+                "Decrease compared with previous period";
+
+        } else {
+
+            revenueGrowthElement.textContent = "0.0%";
+            revenueGrowthElement.style.color = "#758b82";
+
+            growthDescriptionElement.textContent =
+                "No revenue change compared with previous period";
 
         }
 
@@ -563,56 +539,42 @@ document.addEventListener("DOMContentLoaded", function () {
        11. HIGHEST AND LOWEST REVENUE DAYS
     ========================================= */
 
-    function updateHighestLowest(data) {
-
-        if (data.length === 0) {
-
-            if (highestRevenueElement) {
-                highestRevenueElement.textContent = "₹0";
-            }
-
-            if (highestRevenueDateElement) {
-                highestRevenueDateElement.textContent = "No data available";
-            }
-
-            if (lowestRevenueElement) {
-                lowestRevenueElement.textContent = "₹0";
-            }
-
-            if (lowestRevenueDateElement) {
-                lowestRevenueDateElement.textContent = "No data available";
-            }
-
-            return;
-
-        }
-
-        const highest = data.reduce((a, b) =>
-            a.revenue > b.revenue ? a : b
-        );
-
-        const lowest = data.reduce((a, b) =>
-            a.revenue < b.revenue ? a : b
-        );
+    function updateHighestLowest(highest, lowest) {
 
         if (highestRevenueElement) {
+
             highestRevenueElement.textContent =
-                formatCurrency(highest.revenue);
+                highest
+                    ? formatCurrency(highest.revenue)
+                    : formatCurrency(0);
+
         }
 
         if (highestRevenueDateElement) {
+
             highestRevenueDateElement.textContent =
-                formatDate(highest.date);
+                highest
+                    ? formatDate(parseInputDate(highest.date))
+                    : "No sales recorded";
+
         }
 
         if (lowestRevenueElement) {
+
             lowestRevenueElement.textContent =
-                formatCurrency(lowest.revenue);
+                lowest
+                    ? formatCurrency(lowest.revenue)
+                    : formatCurrency(0);
+
         }
 
         if (lowestRevenueDateElement) {
+
             lowestRevenueDateElement.textContent =
-                formatDate(lowest.date);
+                lowest
+                    ? formatDate(parseInputDate(lowest.date))
+                    : "No sales recorded";
+
         }
 
     }
@@ -669,9 +631,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const previousValues = previousGrouped.map(item => item.revenue);
 
-        // Align previous period values with current chart labels.
-        // This is a visual comparison by position for the demo data.
-
         const alignedPreviousValues = labels.map(function (_, index) {
 
             return previousValues[index] ?? null;
@@ -691,35 +650,141 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       13. MAIN REPORT UPDATE FUNCTION
+       13. FETCH AND UPDATE REVENUE REPORT
     ========================================= */
 
-    function updateReport(startDate, endDate, period) {
+    async function updateReport(startDate, endDate, period) {
 
-        const currentData = getRevenueForPeriod(
-            startDate,
-            endDate
-        );
+        // Prevent older requests from overwriting newer selections.
 
-        const previousPeriod = getPreviousPeriod(
-            startDate,
-            endDate
-        );
+        const currentRequestId = ++revenueRequestId;
 
-        const previousData = getRevenueForPeriod(
-            previousPeriod.start,
-            previousPeriod.end
-        );
+        isRevenueLoading = true;
 
-        updateRevenueSummary(currentData, previousData);
+        if (chartDescription) {
+            chartDescription.textContent = "Loading revenue data...";
+        }
 
-        updateHighestLowest(currentData);
+        try {
 
-        updateRevenueChart(
-            currentData,
-            previousData,
-            period
-        );
+            const startDateValue = formatInputDate(startDate);
+            const endDateValue = formatInputDate(endDate);
+
+            const apiUrl =
+                `/api/reports/revenue?start_date=${encodeURIComponent(startDateValue)}&end_date=${encodeURIComponent(endDateValue)}`;
+
+            const response = await fetch(apiUrl, {
+
+                method: "GET",
+
+                headers: {
+                    "Accept": "application/json"
+                }
+
+            });
+
+            let result;
+
+            try {
+                result = await response.json();
+            } catch (jsonError) {
+                throw new Error("The server returned an invalid response.");
+            }
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message || "Unable to load revenue report."
+                );
+
+            }
+
+            // Ignore an older response if a newer request has started.
+
+            if (currentRequestId !== revenueRequestId) {
+                return;
+            }
+
+            revenueReportData = result;
+
+            salesData = (result.daily_data || []).map(function (item) {
+
+                return {
+
+                    date: parseInputDate(item.date),
+                    revenue: Number(item.revenue || 0)
+
+                };
+
+            }).filter(item => item.date !== null);
+
+            previousSalesData = (result.previous_daily_data || []).map(function (item) {
+
+                return {
+
+                    date: parseInputDate(item.date),
+                    revenue: Number(item.revenue || 0)
+
+                };
+
+            }).filter(item => item.date !== null);
+
+            updateRevenueSummary(result.summary || {});
+
+            updateHighestLowest(
+                result.highest_revenue_day,
+                result.lowest_revenue_day
+            );
+
+            updateRevenueChart(
+                salesData,
+                previousSalesData,
+                period
+            );
+
+            if (chartDescription) {
+
+                chartDescription.textContent =
+                    `Revenue performance from ${formatDate(startDate)} to ${formatDate(endDate)}`;
+
+            }
+
+        } catch (error) {
+
+            if (currentRequestId !== revenueRequestId) {
+                return;
+            }
+
+            console.error("Revenue Report Error:", error);
+
+            if (chartDescription) {
+                chartDescription.textContent =
+                    "Unable to load revenue data.";
+            }
+
+            if (
+                typeof GreenLeafNotifications !== "undefined" &&
+                typeof GreenLeafNotifications.showToast === "function"
+            ) {
+
+                GreenLeafNotifications.showToast(
+                    error.message || "Unable to load revenue report.",
+                    "error"
+                );
+
+            } else {
+
+                alert(error.message || "Unable to load revenue report.");
+
+            }
+
+        } finally {
+
+            if (currentRequestId === revenueRequestId) {
+                isRevenueLoading = false;
+            }
+
+        }
 
     }
 
@@ -769,7 +834,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     periodButtons.forEach(function (button) {
 
-        button.addEventListener("click", function () {
+        button.addEventListener("click", async function () {
 
             const period = button.dataset.period;
 
@@ -782,16 +847,20 @@ document.addEventListener("DOMContentLoaded", function () {
             const dates = getPeriodDates(period);
 
             if (startDateInput) {
+
                 startDateInput.value =
                     formatInputDate(dates.start);
+
             }
 
             if (endDateInput) {
+
                 endDateInput.value =
                     formatInputDate(dates.end);
+
             }
 
-            updateReport(
+            await updateReport(
                 dates.start,
                 dates.end,
                 period
@@ -808,7 +877,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (applyDateFilter) {
 
-        applyDateFilter.addEventListener("click", function () {
+        applyDateFilter.addEventListener("click", async function () {
 
             if (
                 !startDateInput ||
@@ -852,7 +921,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             setActivePeriod(null);
 
-            updateReport(
+            await updateReport(
                 startDate,
                 endDate,
                 "daily"
@@ -870,13 +939,17 @@ document.addEventListener("DOMContentLoaded", function () {
     const initialDates = getPeriodDates("daily");
 
     if (startDateInput) {
+
         startDateInput.value =
             formatInputDate(initialDates.start);
+
     }
 
     if (endDateInput) {
+
         endDateInput.value =
             formatInputDate(initialDates.end);
+
     }
 
     updateReport(
@@ -887,11 +960,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       17. PRODUCT PERFORMANCE DATA
+       17. PRODUCT PERFORMANCE DEMO DATA
     ========================================= */
 
-    // Revenue = Units Sold × Selling Price.
-    // Each product belongs to a category.
+    // Temporary sample data.
+    // This section will be connected to SaleItem records later.
 
     const productSalesData = [
 
@@ -1024,16 +1097,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const leastProducts = [...sortedProducts]
         .reverse()
         .slice(0, 5);
-
-    function formatProductCurrency(amount) {
-
-        return new Intl.NumberFormat("en-IN", {
-            style: "currency",
-            currency: "INR",
-            maximumFractionDigits: 0
-        }).format(amount);
-
-    }
 
 
     /* =========================================
@@ -1290,8 +1353,6 @@ document.addEventListener("DOMContentLoaded", function () {
     /* =========================================
        23. CATEGORY ANALYSIS
     ========================================= */
-
-    // Group products according to their categories.
 
     const categorySales = {};
 
@@ -1561,11 +1622,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       27. PAYMENT TRANSACTION DATA
+       27. PAYMENT TRANSACTION DEMO DATA
     ========================================= */
-
-    // Temporary demo transaction data.
-    // Later, this data will come from the database.
 
     const paymentData = [
 
@@ -1945,11 +2003,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     /* =========================================
-       32. DETAILED SALES REPORT DATA
+       32. DETAILED SALES DEMO DATA
     ========================================= */
-
-    // Temporary demo transaction data.
-    // Later, records will come from the database.
 
     const salesReportData = [
 
@@ -2105,8 +2160,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // Escape dynamic text before inserting it into HTML.
-
     function escapeSalesText(value) {
 
         return String(value ?? "").replace(/[&<>"']/g, function (character) {
@@ -2136,14 +2189,10 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        // Calculate total amount of displayed transactions.
-
         const totalSalesAmount = data.reduce(
             (total, sale) => total + Number(sale.amount || 0),
             0
         );
-
-        // Update the transaction count.
 
         if (salesRecordCount) {
 
@@ -2166,16 +2215,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         }
 
-        // Show or hide the separate HTML empty-state element.
-
         if (salesEmptyState) {
 
             salesEmptyState.style.display =
                 data.length === 0 ? "block" : "none";
 
         }
-
-        // Display an empty table row when no records match.
 
         if (data.length === 0) {
 
@@ -2194,8 +2239,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
 
         }
-
-        // Generate table rows.
 
         salesReportBody.innerHTML = data.map(function (sale) {
 
@@ -2274,14 +2317,10 @@ document.addEventListener("DOMContentLoaded", function () {
             ? salesEndDate.value
             : "";
 
-        // Filter completed transactions only.
-
         const filteredSales = salesReportData.filter(function (sale) {
 
             const matchesStatus =
                 String(sale.status).toLowerCase() === "completed";
-
-            // Search invoice ID, customer, phone, or payment method.
 
             const searchableText = [
                 sale.invoiceId,
@@ -2292,8 +2331,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const matchesSearch =
                 searchableText.includes(searchValue);
-
-            // Compare ISO dates (YYYY-MM-DD).
 
             const matchesStartDate =
                 !startValue || sale.date >= startValue;

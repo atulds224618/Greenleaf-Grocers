@@ -20,8 +20,12 @@ import random
 from werkzeug.security import generate_password_hash, check_password_hash
 from functools import wraps
 
-from datetime import datetime, date
-from decimal import Decimal, InvalidOperation
+from datetime import datetime, date, time, timedelta
+from decimal import (
+    Decimal,
+    InvalidOperation,
+    ROUND_HALF_UP
+)
 
 
 app = Flask(__name__)
@@ -1266,7 +1270,7 @@ def validate_supplier_form(data):
 
 
 # =========================================
-# BILLING
+# BILLING PAGE
 # =========================================
 
 @app.route('/billing')
@@ -1298,9 +1302,6 @@ def get_billing_products():
         }), 404
 
     store_id = user.store.id
-
-    # Fetch active products with available stock
-    # belonging only to the logged-in user's store.
 
     products = models.Product.query.filter(
         models.Product.store_id == store_id,
@@ -1341,7 +1342,410 @@ def get_billing_products():
 
 
 # =========================================
-# REPORTS
+# CREATE AND SAVE BILLING SALE
+# =========================================
+
+@app.route('/api/billing/sales', methods=['POST'])
+@login_required
+def create_billing_sale():
+
+    def money(value):
+
+        return Decimal(str(value)).quantize(
+            Decimal('0.01'),
+            rounding=ROUND_HALF_UP
+        )
+
+    try:
+
+        data = request.get_json(silent=True) or {}
+
+        # GET CURRENT USER AND STORE
+
+        user = db.session.get(
+            models.User,
+            session['user_id']
+        )
+
+        if not user or not user.store:
+
+            return jsonify({
+                'success': False,
+                'message': 'Your store could not be found.'
+            }), 404
+
+        store_id = user.store.id
+
+        # CUSTOMER INFORMATION
+
+        customer_name = (
+            data.get('customer_name') or ''
+        ).strip() or 'Walk-in Customer'
+
+        customer_phone = (
+            data.get('customer_phone') or ''
+        ).strip()
+
+        if customer_phone and not re.fullmatch(
+            r'\d{10}',
+            customer_phone
+        ):
+
+            return jsonify({
+                'success': False,
+                'message': 'Customer phone must contain exactly 10 digits.'
+            }), 400
+
+        # PAYMENT METHOD
+
+        payment_method = data.get('payment_method')
+
+        if payment_method not in ['Cash', 'UPI', 'Card']:
+
+            return jsonify({
+                'success': False,
+                'message': 'Invalid payment method.'
+            }), 400
+
+        # CART VALIDATION
+
+        items = data.get('items')
+
+        if not isinstance(items, list) or not items:
+
+            return jsonify({
+                'success': False,
+                'message': 'Your cart is empty.'
+            }), 400
+
+        quantities = {}
+
+        for item in items:
+
+            if not isinstance(item, dict):
+
+                return jsonify({
+                    'success': False,
+                    'message': 'Invalid cart item.'
+                }), 400
+
+            try:
+
+                product_id = int(item.get('product_id'))
+                quantity = int(item.get('quantity'))
+
+            except (TypeError, ValueError):
+
+                return jsonify({
+                    'success': False,
+                    'message': 'Invalid product or quantity.'
+                }), 400
+
+            if product_id <= 0 or quantity <= 0:
+
+                return jsonify({
+                    'success': False,
+                    'message': 'Product IDs and quantities must be positive.'
+                }), 400
+
+            quantities[product_id] = (
+                quantities.get(product_id, 0) + quantity
+            )
+
+        # DISCOUNT VALIDATION
+
+        discount_type = data.get(
+            'discount_type',
+            'percent'
+        )
+
+        if discount_type not in ['percent', 'flat']:
+
+            return jsonify({
+                'success': False,
+                'message': 'Invalid discount type.'
+            }), 400
+
+        try:
+
+            discount_value = Decimal(
+                str(data.get('discount_value', 0))
+            )
+
+        except (InvalidOperation, TypeError, ValueError):
+
+            return jsonify({
+                'success': False,
+                'message': 'Invalid discount value.'
+            }), 400
+
+        if (
+            not discount_value.is_finite()
+            or discount_value < 0
+        ):
+
+            return jsonify({
+                'success': False,
+                'message': 'Discount must be a valid non-negative number.'
+            }), 400
+
+        if (
+            discount_type == 'percent'
+            and discount_value > 100
+        ):
+
+            return jsonify({
+                'success': False,
+                'message': 'Percentage discount cannot exceed 100%.'
+            }), 400
+
+        # FETCH PRODUCTS FROM THIS STORE
+
+        product_ids = list(quantities.keys())
+
+        products = models.Product.query.filter(
+            models.Product.store_id == store_id,
+            models.Product.id.in_(product_ids)
+        ).with_for_update().all()
+
+        product_map = {
+            product.id: product
+            for product in products
+        }
+
+        if len(product_map) != len(product_ids):
+
+            return jsonify({
+                'success': False,
+                'message': 'One or more products were not found in your store.'
+            }), 404
+
+        # CHECK STOCK AND CALCULATE SUBTOTAL
+
+        subtotal = Decimal('0.00')
+
+        sale_items_data = []
+
+        for product_id, quantity in quantities.items():
+
+            product = product_map[product_id]
+
+            if (product.status or '').lower() != 'active':
+
+                return jsonify({
+                    'success': False,
+                    'message': f'{product.product_name} is inactive.'
+                }), 400
+
+            if product.stock_quantity < quantity:
+
+                return jsonify({
+                    'success': False,
+                    'message': (
+                        f'Insufficient stock for {product.product_name}. '
+                        f'Available: {product.stock_quantity}.'
+                    )
+                }), 400
+
+            unit_price = money(product.selling_price)
+
+            gst_rate = Decimal(
+                str(product.gst or 0)
+            )
+
+            if (
+                not gst_rate.is_finite()
+                or gst_rate < 0
+                or gst_rate > 100
+            ):
+
+                return jsonify({
+                    'success': False,
+                    'message': f'Invalid GST rate for {product.product_name}.'
+                }), 400
+
+            item_subtotal = unit_price * quantity
+
+            subtotal += item_subtotal
+
+            sale_items_data.append({
+
+                'product': product,
+                'quantity': quantity,
+                'unit_price': unit_price,
+                'gst_rate': gst_rate,
+                'item_subtotal': item_subtotal
+
+            })
+
+        subtotal = money(subtotal)
+
+        # CALCULATE DISCOUNT
+
+        if discount_type == 'percent':
+
+            discount = (
+                subtotal * discount_value / Decimal('100')
+            )
+
+        else:
+
+            discount = min(
+                discount_value,
+                subtotal
+            )
+
+        discount = money(discount)
+
+        # CALCULATE GST AFTER DISCOUNT
+
+        total_gst = Decimal('0.00')
+
+        for item_data in sale_items_data:
+
+            item_subtotal = item_data['item_subtotal']
+
+            if subtotal > 0:
+
+                item_discount = (
+                    discount * item_subtotal / subtotal
+                )
+
+            else:
+
+                item_discount = Decimal('0.00')
+
+            taxable_amount = (
+                item_subtotal - item_discount
+            )
+
+            item_gst = money(
+                taxable_amount
+                * item_data['gst_rate']
+                / Decimal('100')
+            )
+
+            item_data['gst_amount'] = item_gst
+
+            item_data['line_total'] = (
+                money(taxable_amount) + item_gst
+            )
+
+            total_gst += item_gst
+
+        total_gst = money(total_gst)
+
+        grand_total = money(
+            subtotal - discount + total_gst
+        )
+
+        # GENERATE INVOICE NUMBER
+
+        today = datetime.now().strftime('%Y%m%d')
+
+        while True:
+
+            invoice_number = (
+                f'GL-{today}-{random.randint(100000, 999999)}'
+            )
+
+            existing_invoice = models.Sale.query.filter_by(
+                store_id=store_id,
+                invoice_number=invoice_number
+            ).first()
+
+            if not existing_invoice:
+                break
+
+        # CREATE SALE RECORD
+
+        sale = models.Sale(
+
+            invoice_number=invoice_number,
+
+            customer_name=customer_name,
+            customer_phone=customer_phone or None,
+
+            subtotal=subtotal,
+            discount=discount,
+            gst_amount=total_gst,
+            grand_total=grand_total,
+
+            payment_method=payment_method,
+            payment_status='Paid',
+
+            store_id=store_id,
+            sale_date=datetime.now()
+
+        )
+
+        db.session.add(sale)
+
+        # SAVE SALE ITEMS AND REDUCE STOCK
+
+        for item_data in sale_items_data:
+
+            product = item_data['product']
+
+            sale_item = models.SaleItem(
+
+                sale=sale,
+                product=product,
+
+                product_name=product.product_name,
+                sku=product.sku,
+
+                quantity=item_data['quantity'],
+                unit_price=item_data['unit_price'],
+
+                gst_rate=item_data['gst_rate'],
+                gst_amount=item_data['gst_amount'],
+
+                line_total=item_data['line_total']
+
+            )
+
+            db.session.add(sale_item)
+
+            product.stock_quantity -= item_data['quantity']
+
+        # SAVE EVERYTHING
+
+        db.session.commit()
+
+        return jsonify({
+
+            'success': True,
+            'message': 'Sale completed successfully.',
+
+            'invoice_number': invoice_number,
+            'sale_id': sale.id,
+
+            'subtotal': float(subtotal),
+            'discount': float(discount),
+            'gst_amount': float(total_gst),
+            'grand_total': float(grand_total)
+
+        }), 201
+
+    except Exception:
+
+        db.session.rollback()
+
+        app.logger.exception(
+            'Billing sale creation failed.'
+        )
+
+        return jsonify({
+
+            'success': False,
+            'message': 'Unable to complete the sale. No changes were saved.'
+
+        }), 500
+
+
+# =========================================
+# REPORTS PAGE
 # =========================================
 
 @app.route('/reports')
@@ -1349,6 +1753,566 @@ def get_billing_products():
 def reports():
 
     return render_template('reports.html')
+
+
+# =========================================
+# REVENUE ANALYSIS API
+# =========================================
+
+@app.route('/api/reports/revenue', methods=['GET'])
+@login_required
+def get_revenue_report():
+
+    # GET CURRENT USER AND STORE
+
+    user = db.session.get(
+        models.User,
+        session['user_id']
+    )
+
+    if not user or not user.store:
+
+        return jsonify({
+            'success': False,
+            'message': 'Your store could not be found.'
+        }), 404
+
+    store_id = user.store.id
+
+    # READ DATE FILTERS
+
+    today = date.today()
+
+    start_date_text = request.args.get('start_date')
+    end_date_text = request.args.get('end_date')
+
+    try:
+
+        end_date = (
+            date.fromisoformat(end_date_text)
+            if end_date_text
+            else today
+        )
+
+        start_date = (
+            date.fromisoformat(start_date_text)
+            if start_date_text
+            else end_date - timedelta(days=29)
+        )
+
+    except ValueError:
+
+        return jsonify({
+            'success': False,
+            'message': 'Invalid date format. Please use YYYY-MM-DD.'
+        }), 400
+
+    if start_date > end_date:
+
+        return jsonify({
+            'success': False,
+            'message': 'Start date cannot be after end date.'
+        }), 400
+
+    if end_date > today:
+
+        return jsonify({
+            'success': False,
+            'message': 'End date cannot be in the future.'
+        }), 400
+
+    # CALCULATE PREVIOUS DATE RANGE
+
+    period_days = (
+        end_date - start_date
+    ).days + 1
+
+    previous_end_date = (
+        start_date - timedelta(days=1)
+    )
+
+    previous_start_date = (
+        previous_end_date - timedelta(days=period_days - 1)
+    )
+
+    # FETCH PAID SALES
+
+    def fetch_paid_sales(first_date, last_date):
+
+        start_datetime = datetime.combine(
+            first_date,
+            time.min
+        )
+
+        end_datetime = datetime.combine(
+            last_date + timedelta(days=1),
+            time.min
+        )
+
+        return models.Sale.query.filter(
+
+            models.Sale.store_id == store_id,
+
+            db.func.lower(
+                models.Sale.payment_status
+            ) == 'paid',
+
+            models.Sale.sale_date >= start_datetime,
+
+            models.Sale.sale_date < end_datetime
+
+        ).order_by(
+            models.Sale.sale_date.asc()
+        ).all()
+
+    current_sales = fetch_paid_sales(
+        start_date,
+        end_date
+    )
+
+    previous_sales = fetch_paid_sales(
+        previous_start_date,
+        previous_end_date
+    )
+
+    # CALCULATE NET REVENUE
+    # Net Revenue = Subtotal - Discount
+    # GST is excluded.
+
+    def calculate_net_revenue(sale):
+
+        return (
+            float(sale.subtotal or 0)
+            - float(sale.discount or 0)
+        )
+
+    current_revenue = sum(
+        calculate_net_revenue(sale)
+        for sale in current_sales
+    )
+
+    previous_revenue = sum(
+        calculate_net_revenue(sale)
+        for sale in previous_sales
+    )
+
+    # CALCULATE REVENUE GROWTH
+
+    if previous_revenue > 0:
+
+        revenue_growth = (
+            (current_revenue - previous_revenue)
+            / previous_revenue
+        ) * 100
+
+    elif current_revenue > 0:
+
+        revenue_growth = 100
+
+    else:
+
+        revenue_growth = 0
+
+    # BUILD DAILY REVENUE DATA
+
+    def build_daily_data(sales, first_date, last_date):
+
+        daily_totals = {}
+
+        for sale in sales:
+
+            sale_day = sale.sale_date.date()
+
+            daily_totals[sale_day] = (
+                daily_totals.get(sale_day, 0)
+                + calculate_net_revenue(sale)
+            )
+
+        daily_data = []
+
+        current_day = first_date
+
+        while current_day <= last_date:
+
+            daily_data.append({
+
+                'date': current_day.isoformat(),
+
+                'revenue': round(
+                    daily_totals.get(current_day, 0),
+                    2
+                )
+
+            })
+
+            current_day += timedelta(days=1)
+
+        return daily_data
+
+    current_daily_data = build_daily_data(
+        current_sales,
+        start_date,
+        end_date
+    )
+
+    previous_daily_data = build_daily_data(
+        previous_sales,
+        previous_start_date,
+        previous_end_date
+    )
+
+    # FIND HIGHEST AND LOWEST REVENUE DAYS
+
+    days_with_sales = [
+
+        item
+        for item in current_daily_data
+        if item['revenue'] > 0
+
+    ]
+
+    if days_with_sales:
+
+        highest_day = max(
+            days_with_sales,
+            key=lambda item: item['revenue']
+        )
+
+        lowest_day = min(
+            days_with_sales,
+            key=lambda item: item['revenue']
+        )
+
+    else:
+
+        highest_day = None
+        lowest_day = None
+
+    # CALCULATE GST AND TOTAL COLLECTIONS
+
+    total_gst = sum(
+        float(sale.gst_amount or 0)
+        for sale in current_sales
+    )
+
+    total_collected = sum(
+        float(sale.grand_total or 0)
+        for sale in current_sales
+    )
+
+    # RETURN REPORT DATA
+
+    return jsonify({
+
+        'success': True,
+
+        'date_range': {
+
+            'start_date': start_date.isoformat(),
+            'end_date': end_date.isoformat()
+
+        },
+
+        'previous_date_range': {
+
+            'start_date': previous_start_date.isoformat(),
+            'end_date': previous_end_date.isoformat()
+
+        },
+
+        'summary': {
+
+            'total_revenue': round(
+                current_revenue,
+                2
+            ),
+
+            'previous_revenue': round(
+                previous_revenue,
+                2
+            ),
+
+            'revenue_growth': round(
+                revenue_growth,
+                2
+            ),
+
+            'total_gst': round(
+                total_gst,
+                2
+            ),
+
+            'total_collected': round(
+                total_collected,
+                2
+            ),
+
+            'total_transactions': len(current_sales)
+
+        },
+
+        'highest_revenue_day': highest_day,
+
+        'lowest_revenue_day': lowest_day,
+
+        'daily_data': current_daily_data,
+
+        'previous_daily_data': previous_daily_data
+
+    }), 200
+
+
+# =========================================
+# PRODUCT PERFORMANCE API
+# =========================================
+
+@app.route('/api/reports/products', methods=['GET'])
+@login_required
+def get_product_performance():
+
+    # GET CURRENT USER AND STORE
+
+    user = db.session.get(
+        models.User,
+        session['user_id']
+    )
+
+    if not user or not user.store:
+
+        return jsonify({
+            'success': False,
+            'message': 'Your store could not be found.'
+        }), 404
+
+    store_id = user.store.id
+
+    # READ DATE FILTERS
+
+    today = date.today()
+
+    start_date_text = request.args.get('start_date')
+    end_date_text = request.args.get('end_date')
+
+    try:
+
+        end_date = (
+            date.fromisoformat(end_date_text)
+            if end_date_text
+            else today
+        )
+
+        start_date = (
+            date.fromisoformat(start_date_text)
+            if start_date_text
+            else end_date - timedelta(days=29)
+        )
+
+    except ValueError:
+
+        return jsonify({
+            'success': False,
+            'message': 'Invalid date format. Please use YYYY-MM-DD.'
+        }), 400
+
+    if start_date > end_date:
+
+        return jsonify({
+            'success': False,
+            'message': 'Start date cannot be after end date.'
+        }), 400
+
+    if end_date > today:
+
+        return jsonify({
+            'success': False,
+            'message': 'End date cannot be in the future.'
+        }), 400
+
+    start_datetime = datetime.combine(
+        start_date,
+        time.min
+    )
+
+    end_datetime = datetime.combine(
+        end_date + timedelta(days=1),
+        time.min
+    )
+
+    # FETCH PRODUCT PERFORMANCE
+
+    try:
+
+        product_results = (
+
+            db.session.query(
+
+                models.SaleItem.product_id,
+
+                models.SaleItem.product_name,
+
+                models.SaleItem.sku,
+
+                db.func.sum(
+                    models.SaleItem.quantity
+                ).label('units_sold'),
+
+                db.func.sum(
+                    models.SaleItem.line_total -
+                    models.SaleItem.gst_amount
+                ).label('revenue')
+
+            )
+
+            .join(
+                models.Sale,
+                models.SaleItem.sale_id == models.Sale.id
+            )
+
+            .filter(
+
+                models.Sale.store_id == store_id,
+
+                db.func.lower(
+                    models.Sale.payment_status
+                ) == 'paid',
+
+                models.Sale.sale_date >= start_datetime,
+
+                models.Sale.sale_date < end_datetime
+
+            )
+
+            .group_by(
+
+                models.SaleItem.product_id,
+
+                models.SaleItem.product_name,
+
+                models.SaleItem.sku
+
+            )
+
+            .order_by(
+
+                db.func.sum(
+                    models.SaleItem.quantity
+                ).desc(),
+
+                db.func.sum(
+                    models.SaleItem.line_total -
+                    models.SaleItem.gst_amount
+                ).desc()
+
+            )
+
+            .all()
+
+        )
+
+        # FORMAT PRODUCT DATA
+
+        products = []
+
+        for item in product_results:
+
+            products.append({
+
+                'product_id': item.product_id,
+
+                'product_name': item.product_name,
+
+                'sku': item.sku,
+
+                'units_sold': int(
+                    item.units_sold or 0
+                ),
+
+                'revenue': round(
+                    float(item.revenue or 0),
+                    2
+                )
+
+            })
+
+        # CALCULATE SUMMARY
+
+        total_units_sold = sum(
+            product['units_sold']
+            for product in products
+        )
+
+        total_revenue = sum(
+            product['revenue']
+            for product in products
+        )
+
+        # TOP 10 PRODUCTS
+
+        top_products = products[:10]
+
+        # LEAST SELLING PRODUCTS
+
+        least_selling_products = sorted(
+
+            products,
+
+            key=lambda product: (
+                product['units_sold'],
+                product['revenue']
+            )
+
+        )[:5]
+
+        # RETURN RESPONSE
+
+        return jsonify({
+
+            'success': True,
+
+            'date_range': {
+
+                'start_date': start_date.isoformat(),
+
+                'end_date': end_date.isoformat()
+
+            },
+
+            'summary': {
+
+                'total_units_sold': total_units_sold,
+
+                'total_revenue': round(
+                    total_revenue,
+                    2
+                ),
+
+                'products_analyzed': len(products)
+
+            },
+
+            'products': products,
+
+            'top_products': top_products,
+
+            'least_selling_products': least_selling_products
+
+        }), 200
+
+    except Exception:
+
+        db.session.rollback()
+
+        app.logger.exception(
+            'Product Performance report generation failed.'
+        )
+
+        return jsonify({
+
+            'success': False,
+
+            'message': 'Unable to generate product performance report.'
+
+        }), 500
 
 
 # =========================================
@@ -1384,9 +2348,7 @@ def suppliers():
 
     store_id = user.store.id
 
-    # =====================================
     # ADD SUPPLIER
-    # =====================================
 
     if request.method == 'POST':
 
@@ -1447,9 +2409,7 @@ def suppliers():
                 'message': 'Something went wrong while adding the supplier.'
             }), 500
 
-    # =====================================
     # FETCH SUPPLIERS
-    # =====================================
 
     supplier_list = models.Supplier.query.filter_by(
         store_id=store_id
@@ -1469,9 +2429,7 @@ def suppliers():
         if supplier.status == 'Inactive'
     )
 
-    # =====================================
     # COUNT PRODUCTS FOR EACH SUPPLIER
-    # =====================================
 
     supplier_product_counts = {}
 
@@ -1488,9 +2446,7 @@ def suppliers():
         supplier_product_counts.values()
     )
 
-    # =====================================
     # RETURN JSON FOR JAVASCRIPT
-    # =====================================
 
     if 'application/json' in request.headers.get('Accept', ''):
 
@@ -1527,9 +2483,7 @@ def suppliers():
 
         })
 
-    # =====================================
     # RETURN HTML PAGE
-    # =====================================
 
     return render_template(
         'suppliers.html',
@@ -1736,8 +2690,6 @@ def delete_supplier(supplier_id):
         }), 404
 
     try:
-
-        # Preserve products and unlink them from this supplier.
 
         linked_products = models.Product.query.filter_by(
             supplier_id=supplier.id,

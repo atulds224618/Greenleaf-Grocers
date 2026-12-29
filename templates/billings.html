@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -48,6 +49,7 @@
             <div class="topbar-heading">
                 <div>
                     <h1>Billing &amp; POS</h1>
+
                     <span class="page-breadcrumb">
                         Workspace / Billing
                     </span>
@@ -55,12 +57,14 @@
             </div>
 
             <div class="topbar-user">
+
                 <div>
                     <strong>Today's Sale</strong>
                     <small id="currentDate">Loading date...</small>
                 </div>
 
                 <div class="user-avatar">A</div>
+
             </div>
 
         </header>
@@ -70,15 +74,20 @@
 
             <div>
                 <h2>Create a New Sale</h2>
+
                 <p>
                     Search products, manage your cart and generate
                     customer invoices.
                 </p>
             </div>
 
-            <button class="new-sale-button" id="newSaleButton">
+            <button class="new-sale-button"
+                    id="newSaleButton"
+                    type="button">
+
                 <span>＋</span>
                 New Sale
+
             </button>
 
         </section>
@@ -90,18 +99,24 @@
             <div class="catalogue-panel">
 
                 <div class="catalogue-heading">
+
                     <div>
                         <h3>Product Catalogue</h3>
-                        <p>Select products to add them to the bill.</p>
+
+                        <p>
+                            Select products to add them to the bill.
+                        </p>
                     </div>
 
                     <span class="product-count" id="productCount">
-                        8 Products
+                        Loading products...
                     </span>
+
                 </div>
 
-                <!-- SEARCH -->
+                <!-- PRODUCT SEARCH -->
                 <div class="product-search">
+
                     <span class="search-icon">⌕</span>
 
                     <input
@@ -112,33 +127,21 @@
                     >
 
                     <span class="search-shortcut">SEARCH</span>
+
                 </div>
 
                 <!-- CATEGORY FILTERS -->
                 <div class="category-filter" id="categoryFilter">
 
-                    <button class="category-button active" data-category="All">
-                        All Products
-                    </button>
+                    <!--
+                        Category buttons are generated dynamically
+                        from products returned by the database API.
+                    -->
 
-                    <button class="category-button" data-category="Groceries">
-                        Groceries
-                    </button>
-
-                    <button class="category-button" data-category="Dairy">
-                        Dairy
-                    </button>
-
-                    <button class="category-button" data-category="Snacks">
-                        Snacks
-                    </button>
-
-                    <button class="category-button" data-category="Beverages">
-                        Beverages
-                    </button>
-
-                    <button class="category-button" data-category="Household">
-                        Household
+                    <button class="category-button active"
+                            type="button"
+                            data-category="All">
+                        All
                     </button>
 
                 </div>
@@ -146,297 +149,31 @@
                 <!-- PRODUCT GRID -->
                 <div class="product-grid" id="productGrid">
 
-                    <article class="product-card"
-                             data-id="GL001"
-                             data-barcode="8901001000011"
-                             data-name="Basmati Rice"
-                             data-category="Groceries"
-                             data-price="120"
-                             data-stock="25"
-                             data-gst="5">
-
-                        <div class="product-visual visual-green">
-                            <span class="product-emoji">🌾</span>
-                            <span class="product-category-tag">Groceries</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL001</span>
-                            <h4>Basmati Rice</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                25 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹120.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Basmati Rice">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL002"
-                             data-barcode="8901001000028"
-                             data-name="Fresh Milk"
-                             data-category="Dairy"
-                             data-price="60"
-                             data-stock="24"
-                             data-gst="5">
-
-                        <div class="product-visual visual-blue">
-                            <span class="product-emoji">🥛</span>
-                            <span class="product-category-tag">Dairy</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL002</span>
-                            <h4>Fresh Milk</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                24 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹60.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Fresh Milk">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL003"
-                             data-barcode="8901001000035"
-                             data-name="Brown Bread"
-                             data-category="Groceries"
-                             data-price="45"
-                             data-stock="12"
-                             data-gst="5">
-
-                        <div class="product-visual visual-orange">
-                            <span class="product-emoji">🍞</span>
-                            <span class="product-category-tag">Groceries</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL003</span>
-                            <h4>Brown Bread</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                12 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹45.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Brown Bread">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL004"
-                             data-barcode="8901001000042"
-                             data-name="Cooking Oil"
-                             data-category="Groceries"
-                             data-price="160"
-                             data-stock="8"
-                             data-gst="5">
-
-                        <div class="product-visual visual-yellow">
-                            <span class="product-emoji">🫗</span>
-                            <span class="product-category-tag">Groceries</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL004</span>
-                            <h4>Cooking Oil</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                8 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹160.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Cooking Oil">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL005"
-                             data-barcode="8901001000059"
-                             data-name="Potato Chips"
-                             data-category="Snacks"
-                             data-price="20"
-                             data-stock="40"
-                             data-gst="5">
-
-                        <div class="product-visual visual-pink">
-                            <span class="product-emoji">🍟</span>
-                            <span class="product-category-tag">Snacks</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL005</span>
-                            <h4>Potato Chips</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                40 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹20.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Potato Chips">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL006"
-                             data-barcode="8901001000066"
-                             data-name="Orange Juice"
-                             data-category="Beverages"
-                             data-price="80"
-                             data-stock="15"
-                             data-gst="12">
-
-                        <div class="product-visual visual-orange">
-                            <span class="product-emoji">🧃</span>
-                            <span class="product-category-tag">Beverages</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL006</span>
-                            <h4>Orange Juice</h4>
-
-                            <p class="product-stock">
-                                <span class="stock-dot"></span>
-                                15 units available
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹80.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Orange Juice">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL007"
-                             data-barcode="8901001000073"
-                             data-name="Bath Soap"
-                             data-category="Household"
-                             data-price="35"
-                             data-stock="3"
-                             data-gst="18">
-
-                        <div class="product-visual visual-purple">
-                            <span class="product-emoji">🧼</span>
-                            <span class="product-category-tag">Household</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL007</span>
-                            <h4>Bath Soap</h4>
-
-                            <p class="product-stock low-stock">
-                                <span class="stock-dot"></span>
-                                Only 3 units left
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹35.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        aria-label="Add Bath Soap">
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
-
-                    <article class="product-card"
-                             data-id="GL008"
-                             data-barcode="8901001000080"
-                             data-name="Biscuits"
-                             data-category="Snacks"
-                             data-price="30"
-                             data-stock="0"
-                             data-gst="5">
-
-                        <div class="product-visual visual-yellow">
-                            <span class="product-emoji">🍪</span>
-                            <span class="product-category-tag">Snacks</span>
-                        </div>
-
-                        <div class="product-details">
-                            <span class="product-id">GL008</span>
-                            <h4>Biscuits</h4>
-
-                            <p class="product-stock out-stock">
-                                <span class="stock-dot"></span>
-                                Out of stock
-                            </p>
-
-                            <div class="product-card-bottom">
-                                <strong>₹30.00</strong>
-
-                                <button class="add-product-button"
-                                        type="button"
-                                        disabled>
-                                    +
-                                </button>
-                            </div>
-                        </div>
-                    </article>
+                    <!--
+                        Products are dynamically generated by billings.js.
+                        Original product-card CSS structure is preserved.
+                    -->
 
                 </div>
 
-                <!-- EMPTY SEARCH RESULT -->
-                <div class="empty-products" id="emptyProducts" hidden>
+                <!-- EMPTY PRODUCT RESULT -->
+                <div class="empty-products"
+                     id="emptyProducts"
+                     hidden>
+
                     <div class="empty-icon">⌕</div>
+
                     <h3>No products found</h3>
-                    <p>Try another product name, ID or barcode.</p>
+
+                    <p>
+                        Try another product name, ID or barcode.
+                    </p>
+
                 </div>
 
+                <!-- CATALOGUE FOOTER -->
                 <div class="catalogue-footer">
-                    Showing sample inventory for demonstration.
+                    Showing products from your GreenLeaf inventory.
                 </div>
 
             </div>
@@ -444,7 +181,9 @@
             <!-- RIGHT: BILLING CART -->
             <aside class="cart-panel">
 
+                <!-- CART HEADER -->
                 <div class="cart-header">
+
                     <div>
                         <h3>Current Bill</h3>
                         <p>Manage customer order</p>
@@ -455,6 +194,7 @@
                             type="button">
                         Clear All
                     </button>
+
                 </div>
 
                 <!-- CUSTOMER DETAILS -->
@@ -464,38 +204,49 @@
                         Customer Name <span>(Optional)</span>
                     </label>
 
-                    <input type="text"
-                           id="customerName"
-                           placeholder="Walk-in Customer">
+                    <input
+                        type="text"
+                        id="customerName"
+                        placeholder="Walk-in Customer"
+                    >
 
                     <label for="customerPhone">
                         Customer Phone <span>(Optional)</span>
                     </label>
 
-                    <input type="tel"
-                           id="customerPhone"
-                           placeholder="Enter phone number"
-                           maxlength="10"
-                           inputmode="numeric">
+                    <input
+                        type="tel"
+                        id="customerPhone"
+                        placeholder="Enter phone number"
+                        maxlength="10"
+                        inputmode="numeric"
+                    >
+
+                </div>
+
+                <!-- CART ITEMS HEADING -->
+                <div class="cart-items-heading">
+
+                    <strong>Cart Items</strong>
+
+                    <span id="cartItemCount">0 items</span>
 
                 </div>
 
                 <!-- CART ITEMS -->
-                <div class="cart-items-heading">
-                    <strong>Cart Items</strong>
-                    <span id="cartItemCount">0 items</span>
-                </div>
-
                 <div class="cart-items" id="cartItems">
 
                     <div class="empty-cart" id="emptyCart">
+
                         <div class="empty-cart-icon">🛒</div>
+
                         <h4>Your cart is empty</h4>
 
                         <p>
                             Add products from the catalogue
                             to start a new bill.
                         </p>
+
                     </div>
 
                 </div>
@@ -504,43 +255,73 @@
                 <div class="bill-calculation">
 
                     <div class="calculation-row">
+
                         <span>Subtotal</span>
-                        <strong id="subtotalAmount">₹0.00</strong>
+
+                        <strong id="subtotalAmount">
+                            ₹0.00
+                        </strong>
+
                     </div>
 
+                    <!-- DISCOUNT -->
                     <div class="discount-section">
 
                         <div class="discount-label">
-                            <label for="discountValue">Discount</label>
+
+                            <label for="discountValue">
+                                Discount
+                            </label>
 
                             <select id="discountType">
+
                                 <option value="percent">%</option>
+
                                 <option value="flat">₹</option>
+
                             </select>
+
                         </div>
 
-                        <input type="number"
-                               id="discountValue"
-                               min="0"
-                               step="0.01"
-                               value="0"
-                               placeholder="Enter discount">
+                        <input
+                            type="number"
+                            id="discountValue"
+                            min="0"
+                            step="0.01"
+                            value="0"
+                            placeholder="Enter discount"
+                        >
 
                     </div>
 
                     <div class="calculation-row">
+
                         <span>Discount Amount</span>
-                        <strong id="discountAmount">₹0.00</strong>
+
+                        <strong id="discountAmount">
+                            ₹0.00
+                        </strong>
+
                     </div>
 
                     <div class="calculation-row">
+
                         <span>GST</span>
-                        <strong id="gstAmount">₹0.00</strong>
+
+                        <strong id="gstAmount">
+                            ₹0.00
+                        </strong>
+
                     </div>
 
                     <div class="calculation-row total-row">
+
                         <span>Grand Total</span>
-                        <strong id="grandTotal">₹0.00</strong>
+
+                        <strong id="grandTotal">
+                            ₹0.00
+                        </strong>
+
                     </div>
 
                 </div>
@@ -553,50 +334,77 @@
                     <div class="payment-options">
 
                         <label class="payment-option selected">
-                            <input type="radio"
-                                   name="paymentMethod"
-                                   value="Cash"
-                                   checked>
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="Cash"
+                                checked
+                            >
+
                             <span>💵</span>
+
                             <strong>Cash</strong>
+
                         </label>
 
                         <label class="payment-option">
-                            <input type="radio"
-                                   name="paymentMethod"
-                                   value="UPI">
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="UPI"
+                            >
+
                             <span>📱</span>
+
                             <strong>UPI</strong>
+
                         </label>
 
                         <label class="payment-option">
-                            <input type="radio"
-                                   name="paymentMethod"
-                                   value="Card">
+
+                            <input
+                                type="radio"
+                                name="paymentMethod"
+                                value="Card"
+                            >
+
                             <span>💳</span>
+
                             <strong>Card</strong>
+
                         </label>
 
                     </div>
+
                 </div>
 
                 <!-- CHECKOUT BUTTONS -->
                 <div class="checkout-actions">
 
-                    <button class="print-invoice-button"
-                            id="previewInvoiceButton"
-                            type="button"
-                            disabled>
+                    <button
+                        class="print-invoice-button"
+                        id="previewInvoiceButton"
+                        type="button"
+                        disabled
+                    >
+
                         <span>▤</span>
                         Preview Invoice
+
                     </button>
 
-                    <button class="complete-sale-button"
-                            id="completeSaleButton"
-                            type="button"
-                            disabled>
+                    <button
+                        class="complete-sale-button"
+                        id="completeSaleButton"
+                        type="button"
+                        disabled
+                    >
+
                         <span>Complete Sale</span>
                         <span>→</span>
+
                     </button>
 
                 </div>
@@ -609,6 +417,7 @@
 
         </section>
 
+        <!-- PAGE FOOTER -->
         <footer class="page-footer">
             © 2026 GreenLeaf Grocers. All rights reserved.
         </footer>
@@ -617,7 +426,11 @@
 
 </div>
 
-<!-- INVOICE PREVIEW MODAL -->
+
+<!-- =========================================
+     INVOICE PREVIEW MODAL
+========================================= -->
+
 <div class="modal-overlay"
      id="invoiceModal"
      aria-hidden="true">
@@ -631,15 +444,22 @@
         <div class="invoice-modal-header">
 
             <div>
-                <span class="modal-eyebrow">CUSTOMER INVOICE</span>
-                <h2 id="invoiceModalTitle">Invoice Preview</h2>
+                <span class="modal-eyebrow">
+                    CUSTOMER INVOICE
+                </span>
+
+                <h2 id="invoiceModalTitle">
+                    Invoice Preview
+                </h2>
             </div>
 
-            <button class="modal-close"
-                    id="closeInvoiceModal"
-                    type="button"
-                    aria-label="Close invoice"
-                    title="Close invoice">
+            <button
+                class="modal-close"
+                id="closeInvoiceModal"
+                type="button"
+                aria-label="Close invoice"
+                title="Close invoice"
+            >
                 &times;
             </button>
 
@@ -652,13 +472,18 @@
             <div class="invoice-brand">
 
                 <div class="brand-icon">
+
                     <i class="fa-solid fa-leaf"
                        aria-hidden="true"></i>
+
                 </div>
 
                 <div class="invoice-brand-text">
+
                     <h2>GreenLeaf Grocers</h2>
+
                     <p>Smart Store Management</p>
+
                 </div>
 
             </div>
@@ -680,7 +505,9 @@
 
                 <div>
                     <span>Customer</span>
-                    <strong id="invoiceCustomer">Walk-in Customer</strong>
+                    <strong id="invoiceCustomer">
+                        Walk-in Customer
+                    </strong>
                 </div>
 
                 <div>
@@ -694,12 +521,14 @@
             <table class="invoice-table">
 
                 <thead>
+
                     <tr>
                         <th>Item</th>
                         <th>Qty</th>
                         <th>Price</th>
                         <th>Total</th>
                     </tr>
+
                 </thead>
 
                 <tbody id="invoiceItems"></tbody>
@@ -733,14 +562,20 @@
 
             <!-- PAYMENT DETAILS -->
             <div class="invoice-payment">
+
                 Payment Method:
+
                 <strong id="invoicePayment">Cash</strong>
+
             </div>
 
             <!-- THANK YOU MESSAGE -->
             <div class="invoice-thank-you">
+
                 Thank you for shopping with us!
+
                 <span>Visit again</span>
+
             </div>
 
         </div>
@@ -748,15 +583,19 @@
         <!-- MODAL ACTIONS -->
         <div class="invoice-modal-actions">
 
-            <button class="modal-secondary-button"
-                    id="closeInvoiceButton"
-                    type="button">
+            <button
+                class="modal-secondary-button"
+                id="closeInvoiceButton"
+                type="button"
+            >
                 Close
             </button>
 
-            <button class="modal-primary-button"
-                    id="printInvoiceButton"
-                    type="button">
+            <button
+                class="modal-primary-button"
+                id="printInvoiceButton"
+                type="button"
+            >
                 Print Invoice
             </button>
 
@@ -766,13 +605,22 @@
 
 </div>
 
-<!-- APPLICATION JAVASCRIPT -->
 
-<!-- Global Notifications: MUST LOAD FIRST -->
-<script src="{{ url_for('static', filename='js/notifications.js') }}" defer></script>
+<!-- =========================================
+     APPLICATION JAVASCRIPT
+========================================= -->
+
+<!-- Notifications MUST load before billing JS -->
+<script
+    src="{{ url_for('static', filename='js/notifications.js') }}"
+    defer>
+</script>
 
 <!-- Billing Page JavaScript -->
-<script src="{{ url_for('static', filename='js/billings.js') }}" defer></script>
+<script
+    src="{{ url_for('static', filename='js/billings.js') }}"
+    defer>
+</script>
 
 </body>
 </html>
