@@ -323,6 +323,233 @@ def dashboard():
     return render_template('dashboard.html')
 
 
+
+
+@app.route('/api/dashboard')
+@login_required
+def dashboard_data():
+
+    current_user = models.User.query.get(session.get('user_id'))
+
+    if not current_user or not current_user.store:
+        return jsonify({
+            "success": False,
+            "message": "Store not found."
+        }), 404
+
+    store_id = current_user.store.id
+
+    today = date.today()
+
+    month_start = today.replace(day=1)
+
+    # =========================================
+    # 1. CURRENT MONTH PAID SALES
+    # =========================================
+
+    monthly_sales = models.Sale.query.filter(
+        models.Sale.store_id == store_id,
+        models.Sale.payment_status.ilike("paid"),
+        models.Sale.sale_date >= datetime.combine(
+            month_start, time.min
+        ),
+        models.Sale.sale_date < datetime.combine(
+            today + timedelta(days=1), time.min
+        )
+    ).all()
+
+    total_revenue = sum(
+        (
+            Decimal(str(sale.subtotal or 0)) -
+            Decimal(str(sale.discount or 0))
+        )
+        for sale in monthly_sales
+    )
+
+    total_transactions = len(monthly_sales)
+
+    average_bill_value = (
+        total_revenue / total_transactions
+        if total_transactions > 0
+        else Decimal("0")
+    )
+
+    # =========================================
+    # 2. LOW STOCK COUNT
+    # =========================================
+
+    low_stock_count = models.Product.query.filter(
+        models.Product.store_id == store_id,
+        models.Product.status.ilike("active"),
+        models.Product.stock_quantity <=
+        models.Product.min_stock_level
+    ).count()
+
+    # ==========================================
+    # LOW STOCK PRODUCTS
+    # ==========================================
+
+    low_stock_products = models.Product.query.filter(
+        models.Product.store_id == store_id,
+        models.Product.status.ilike("active"),
+        models.Product.stock_quantity <= models.Product.min_stock_level
+    ).order_by(
+        models.Product.stock_quantity.asc()
+    ).limit(5).all()
+
+    low_stock_items = []
+
+    for product in low_stock_products:
+
+        low_stock_items.append({
+            "product_name": product.product_name,
+            "category": product.category or "Uncategorized",
+            "stock_quantity": product.stock_quantity,
+            "unit": product.unit or "units"
+        })
+
+    # =========================================
+    # 3. TOP CATEGORY SHARE
+    # =========================================
+
+    category_sales = {}
+
+    for sale in monthly_sales:
+
+        for item in sale.items:
+
+            product = item.product
+
+            if not product:
+                continue
+
+            category = product.category or "Uncategorized"
+
+            net_item_revenue = (
+                Decimal(str(item.line_total or 0)) -
+                Decimal(str(item.gst_amount or 0))
+            )
+
+            category_sales[category] = (
+                category_sales.get(category, Decimal("0")) +
+                net_item_revenue
+            )
+
+    category_total = sum(category_sales.values(), Decimal("0"))
+
+    if category_sales and category_total > 0:
+
+        top_category = max(
+            category_sales,
+            key=category_sales.get
+        )
+
+        top_category_share = (
+            category_sales[top_category] /
+            category_total
+        ) * Decimal("100")
+
+    else:
+
+        top_category = None
+        top_category_share = Decimal("0")
+
+    # ==========================================
+    # SALES OVERVIEW - LAST 7 DAYS
+    # ==========================================
+
+    week_start = today - timedelta(days=6)
+
+    weekly_sales = models.Sale.query.filter(
+        models.Sale.store_id == store_id,
+        models.Sale.payment_status.ilike("paid"),
+        models.Sale.sale_date >= datetime.combine(week_start, time.min),
+        models.Sale.sale_date < datetime.combine(
+            today + timedelta(days=1),
+            time.min
+        )
+    ).all()
+
+    # Initialize all 7 days with zero revenue
+    daily_revenue = {}
+
+    for i in range(7):
+        current_date = week_start + timedelta(days=i)
+        daily_revenue[current_date] = Decimal("0")
+
+    # Calculate daily net revenue
+    for sale in weekly_sales:
+
+        sale_day = sale.sale_date.date()
+
+        net_revenue = (
+            Decimal(str(sale.subtotal or 0)) -
+            Decimal(str(sale.discount or 0))
+        )
+
+        daily_revenue[sale_day] += net_revenue
+
+    # Prepare chart data
+    sales_overview = []
+
+    for current_date, revenue in daily_revenue.items():
+
+        sales_overview.append({
+            "date": current_date.isoformat(),
+            "label": current_date.strftime("%a"),
+            "revenue": round(float(revenue), 2)
+        })
+
+
+    # ==========================================
+    # RECENT SALES
+    # ==========================================
+
+    recent_sales_records = models.Sale.query.filter(
+        models.Sale.store_id == store_id
+    ).order_by(
+        models.Sale.sale_date.desc()
+    ).limit(5).all()
+
+    recent_sales = []
+
+    for sale in recent_sales_records:
+
+        # Calculate total quantity of items in the sale
+        total_items = sum(
+            item.quantity for item in sale.items
+        )
+
+        recent_sales.append({
+            "invoice_number": sale.invoice_number,
+            "sale_date": sale.sale_date.strftime("%d %b %Y"),
+            "customer_name": sale.customer_name or "Walk-in Customer",
+            "total_items": total_items,
+            "grand_total": round(float(sale.grand_total or 0), 2),
+            "payment_status": sale.payment_status or "Unknown"
+        })
+
+    # =========================================
+    # RESPONSE
+    # =========================================
+
+    return jsonify({
+        "success": True,
+
+        "kpis": {
+            "total_revenue": round(float(total_revenue), 2),
+            "average_bill_value": round(float(average_bill_value), 2),
+            "low_stock_count": low_stock_count,
+            "top_category": top_category,
+            "top_category_share": round(float(top_category_share), 2)
+        },
+
+        "sales_overview": sales_overview,
+        "low_stock_items": low_stock_items,
+        "recent_sales": recent_sales
+    })
+
+
 # =========================================
 # MY ACCOUNT
 # =========================================
@@ -2313,6 +2540,600 @@ def get_product_performance():
             'message': 'Unable to generate product performance report.'
 
         }), 500
+
+    
+# =========================================
+# CATEGORY ANALYSIS API
+# =========================================
+
+@app.route('/api/reports/categories', methods=['GET'])
+@login_required
+def get_category_analysis():
+
+    # GET CURRENT USER AND STORE
+
+    user = db.session.get(
+        models.User,
+        session['user_id']
+    )
+
+    if not user or not user.store:
+
+        return jsonify({
+            'success': False,
+            'message': 'Your store could not be found.'
+        }), 404
+
+    store_id = user.store.id
+
+    # READ DATE FILTERS
+
+    today = date.today()
+
+    start_date_text = request.args.get('start_date')
+    end_date_text = request.args.get('end_date')
+
+    try:
+
+        end_date = (
+            date.fromisoformat(end_date_text)
+            if end_date_text
+            else today
+        )
+
+        start_date = (
+            date.fromisoformat(start_date_text)
+            if start_date_text
+            else end_date - timedelta(days=29)
+        )
+
+    except ValueError:
+
+        return jsonify({
+            'success': False,
+            'message': 'Invalid date format. Please use YYYY-MM-DD.'
+        }), 400
+
+    if start_date > end_date:
+
+        return jsonify({
+            'success': False,
+            'message': 'Start date cannot be after end date.'
+        }), 400
+
+    if end_date > today:
+
+        return jsonify({
+            'success': False,
+            'message': 'End date cannot be in the future.'
+        }), 400
+
+    # PREPARE DATE RANGE
+
+    start_datetime = datetime.combine(
+        start_date,
+        time.min
+    )
+
+    end_datetime = datetime.combine(
+        end_date + timedelta(days=1),
+        time.min
+    )
+
+    # FETCH CATEGORY PERFORMANCE
+
+    try:
+
+        category_results = (
+
+            db.session.query(
+
+                models.Product.category.label('category'),
+
+                db.func.sum(
+                    models.SaleItem.quantity
+                ).label('units_sold'),
+
+                db.func.sum(
+                    models.SaleItem.line_total
+                    - models.SaleItem.gst_amount
+                ).label('revenue')
+
+            )
+
+            .join(
+                models.SaleItem,
+                models.SaleItem.product_id == models.Product.id
+            )
+
+            .join(
+                models.Sale,
+                models.Sale.id == models.SaleItem.sale_id
+            )
+
+            .filter(
+
+                models.Sale.store_id == store_id,
+
+                models.Product.store_id == store_id,
+
+                db.func.lower(
+                    models.Sale.payment_status
+                ) == 'paid',
+
+                models.Sale.sale_date >= start_datetime,
+
+                models.Sale.sale_date < end_datetime
+
+            )
+
+            .group_by(
+                models.Product.category
+            )
+
+            .order_by(
+                db.func.sum(
+                    models.SaleItem.line_total
+                    - models.SaleItem.gst_amount
+                ).desc()
+            )
+
+            .all()
+
+        )
+
+        # FORMAT CATEGORY DATA
+
+        categories = []
+
+        for item in category_results:
+
+            categories.append({
+
+                'category': item.category,
+
+                'units_sold': int(
+                    item.units_sold or 0
+                ),
+
+                'revenue': round(
+                    float(item.revenue or 0),
+                    2
+                )
+
+            })
+
+        # CALCULATE SUMMARY
+
+        total_categories = len(categories)
+
+        total_units_sold = sum(
+            category['units_sold']
+            for category in categories
+        )
+
+        total_revenue = sum(
+            category['revenue']
+            for category in categories
+        )
+
+        # IDENTIFY BEST AND WEAKEST CATEGORIES
+
+        best_category = (
+            categories[0]
+            if categories
+            else None
+        )
+
+        weakest_category = (
+            categories[-1]
+            if categories
+            else None
+        )
+
+        # RETURN CATEGORY REPORT
+
+        return jsonify({
+
+            'success': True,
+
+            'date_range': {
+
+                'start_date': start_date.isoformat(),
+
+                'end_date': end_date.isoformat()
+
+            },
+
+            'summary': {
+
+                'total_categories': total_categories,
+
+                'total_units_sold': total_units_sold,
+
+                'total_revenue': round(
+                    total_revenue,
+                    2
+                )
+
+            },
+
+            'best_category': best_category,
+
+            'weakest_category': weakest_category,
+
+            'categories': categories
+
+        }), 200
+
+    except Exception:
+
+        db.session.rollback()
+
+        app.logger.exception(
+            'Category Analysis report generation failed.'
+        )
+
+        return jsonify({
+
+            'success': False,
+
+            'message': 'Unable to generate category analysis report.'
+
+        }), 500
+
+
+# =========================================
+# PAYMENT ANALYSIS API
+# =========================================
+
+@app.route("/api/reports/payments", methods=["GET"])
+@login_required
+def get_payment_analysis():
+
+    try:
+        user = models.User.query.get(session["user_id"])
+
+        if not user or not user.store:
+            return jsonify({
+                "success": False,
+                "message": "Store information not found."
+            }), 404
+
+        store_id = user.store.id
+
+        # ---------------------------------
+        # 1. DATE FILTERS
+        # ---------------------------------
+
+        today = date.today()
+
+        start_date_value = request.args.get("start_date")
+        end_date_value = request.args.get("end_date")
+
+        try:
+            end_date = (
+                date.fromisoformat(end_date_value)
+                if end_date_value else today
+            )
+
+            start_date = (
+                date.fromisoformat(start_date_value)
+                if start_date_value
+                else end_date - timedelta(days=29)
+            )
+
+        except ValueError:
+            return jsonify({
+                "success": False,
+                "message": "Invalid date format. Use YYYY-MM-DD."
+            }), 400
+
+        if start_date > end_date:
+            return jsonify({
+                "success": False,
+                "message": "Start date cannot be after end date."
+            }), 400
+
+        if end_date > today:
+            return jsonify({
+                "success": False,
+                "message": "End date cannot be in the future."
+            }), 400
+
+        # ---------------------------------
+        # 2. FETCH PAID SALES
+        # ---------------------------------
+
+        start_datetime = datetime.combine(start_date, time.min)
+        end_datetime = datetime.combine(
+            end_date + timedelta(days=1),
+            time.min
+        )
+
+        sales = models.Sale.query.filter(
+            models.Sale.store_id == store_id,
+            db.func.lower(models.Sale.payment_status) == "paid",
+            models.Sale.sale_date >= start_datetime,
+            models.Sale.sale_date < end_datetime
+        ).all()
+
+        # ---------------------------------
+        # 3. INITIALIZE PAYMENT METHODS
+        # ---------------------------------
+
+        payment_methods = {
+            "Cash": {
+                "method": "Cash",
+                "transactions": 0,
+                "revenue": 0.0
+            },
+            "UPI": {
+                "method": "UPI",
+                "transactions": 0,
+                "revenue": 0.0
+            },
+            "Card": {
+                "method": "Card",
+                "transactions": 0,
+                "revenue": 0.0
+            }
+        }
+
+        # ---------------------------------
+        # 4. CALCULATE PAYMENT TOTALS
+        # ---------------------------------
+        for sale in sales:
+
+            method_value = (sale.payment_method or "").strip().upper()
+
+            if method_value == "UPI":
+                method = "UPI"
+
+            elif method_value == "CASH":
+                method = "Cash"
+
+            elif method_value == "CARD":
+                method = "Card"
+
+
+            else:
+                continue
+
+            payment_methods[method]["transactions"] += 1
+
+            payment_methods[method]["revenue"] += float(
+                sale.grand_total or 0
+            )
+
+
+        # ---------------------------------
+        # 5. CALCULATE CONTRIBUTIONS
+        # ---------------------------------
+
+        total_revenue = sum(
+            payment["revenue"]
+            for payment in payment_methods.values()
+        )
+
+        total_transactions = sum(
+            payment["transactions"]
+            for payment in payment_methods.values()
+        )
+
+        payment_data = []
+
+        for payment in payment_methods.values():
+
+            payment["contribution"] = (
+                (payment["revenue"] / total_revenue) * 100
+                if total_revenue > 0 else 0
+            )
+
+            payment["revenue"] = round(payment["revenue"], 2)
+            payment["contribution"] = round(
+                payment["contribution"], 2
+            )
+
+            payment_data.append(payment)
+
+        # ---------------------------------
+        # 6. RETURN RESPONSE
+        # ---------------------------------
+
+        return jsonify({
+            "success": True,
+
+            "date_range": {
+                "start_date": start_date.isoformat(),
+                "end_date": end_date.isoformat()
+            },
+
+            "summary": {
+                "total_revenue": round(total_revenue, 2),
+                "total_transactions": total_transactions
+            },
+
+            "payment_methods": payment_data
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+
+        app.logger.exception(
+            "Payment Analysis API Error"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to generate payment analysis."
+        }), 500   
+
+
+
+# =========================================
+# DETAILED SALES REPORT API
+# =========================================
+
+@app.route("/api/reports/sales", methods=["GET"])
+@login_required
+def get_detailed_sales_report():
+
+    try:
+        user = models.User.query.get(session["user_id"])
+
+        if not user or not user.store:
+            return jsonify({
+                "success": False,
+                "message": "Store information not found."
+            }), 404
+
+        store_id = user.store.id
+
+        # ---------------------------------
+        # 1. DATE FILTERS
+        # ---------------------------------
+
+        today = date.today()
+
+        start_date_value = request.args.get("start_date")
+        end_date_value = request.args.get("end_date")
+
+        try:
+            # Both dates are optional.
+            # If neither is provided, fetch all paid sales.
+
+            start_date = (
+                date.fromisoformat(start_date_value)
+                if start_date_value else None
+            )
+
+            end_date = (
+                date.fromisoformat(end_date_value)
+                if end_date_value else None
+            )
+
+        except ValueError:
+            return jsonify({
+                "success": False,
+                "message": "Invalid date format. Use YYYY-MM-DD."
+            }), 400
+
+        if start_date and end_date and start_date > end_date:
+            return jsonify({
+                "success": False,
+                "message": "Start date cannot be after end date."
+            }), 400
+
+        if end_date and end_date > today:
+            return jsonify({
+                "success": False,
+                "message": "End date cannot be in the future."
+            }), 400
+
+        # ---------------------------------
+        # 2. FETCH PAID SALES
+        # ---------------------------------
+
+        sales_query = models.Sale.query.filter(
+            models.Sale.store_id == store_id,
+            db.func.lower(models.Sale.payment_status) == "paid"
+        )
+
+        if start_date:
+            start_datetime = datetime.combine(
+                start_date,
+                time.min
+            )
+
+            sales_query = sales_query.filter(
+                models.Sale.sale_date >= start_datetime
+            )
+
+        if end_date:
+            end_datetime = datetime.combine(
+                end_date + timedelta(days=1),
+                time.min
+            )
+
+            sales_query = sales_query.filter(
+                models.Sale.sale_date < end_datetime
+            )
+
+        sales = sales_query.order_by(
+            models.Sale.sale_date.desc()
+        ).all()
+
+        # ---------------------------------
+        # 3. PREPARE SALES DATA
+        # ---------------------------------
+
+        sales_data = []
+
+        total_revenue = 0.0
+
+        for sale in sales:
+
+            grand_total = float(sale.grand_total or 0)
+
+            total_revenue += grand_total
+
+            sales_data.append({
+                "invoice_number": sale.invoice_number,
+
+                "sale_date": (
+                    sale.sale_date.strftime("%Y-%m-%d")
+                    if sale.sale_date else None
+                ),
+
+                "customer_name": sale.customer_name or "Walk-in Customer",
+
+                "customer_phone": sale.customer_phone or "",
+
+                "payment_method": sale.payment_method or "Unknown",
+
+                "grand_total": round(grand_total, 2),
+
+                "payment_status": sale.payment_status
+            })
+
+        # ---------------------------------
+        # 4. RETURN RESPONSE
+        # ---------------------------------
+
+        return jsonify({
+            "success": True,
+
+            "date_range": {
+                "start_date": (
+                    start_date.isoformat() if start_date else None
+                ),
+                "end_date": (
+                    end_date.isoformat() if end_date else None
+                )
+            },
+
+            "summary": {
+                "total_transactions": len(sales_data),
+                "total_revenue": round(total_revenue, 2)
+            },
+
+            "sales": sales_data
+
+        }), 200
+
+    except Exception:
+        db.session.rollback()
+
+        app.logger.exception(
+            "Detailed Sales Report API Error"
+        )
+
+        return jsonify({
+            "success": False,
+            "message": "Unable to generate detailed sales report."
+        }), 500
+
 
 
 # =========================================

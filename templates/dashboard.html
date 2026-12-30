@@ -53,103 +53,97 @@
 
             </header>
 
-            <!-- Summary cards / KPIs -->
+
+            <!-- ==========================================
+                 SUMMARY CARDS / KPIs
+            =========================================== -->
+
             <section class="summary-grid">
 
+                <!-- Total Revenue -->
                 <div class="summary-card">
                     <p>Total Revenue</p>
-                    <h2>₹48,250</h2>
+                    <h2 id="totalRevenue">Loading...</h2>
                     <span class="card-note">This month</span>
                 </div>
 
+                <!-- Average Bill Value -->
                 <div class="summary-card">
                     <p>Average Bill Value</p>
-                    <h2>₹148</h2>
+                    <h2 id="averageBillValue">Loading...</h2>
                     <span class="card-note">Revenue per bill</span>
                 </div>
 
+                <!-- Stock Turnover -->
                 <div class="summary-card">
                     <p>Stock Turnover</p>
-                    <h2>—</h2>
+                    <h2 id="stockTurnover">—</h2>
                     <span class="card-note">How fast inventory sells</span>
                 </div>
 
+                <!-- Low Stock Count -->
                 <div class="summary-card warning-card">
                     <p>Low-Stock Items Count</p>
-                    <h2>8</h2>
+                    <h2 id="lowStockCount">Loading...</h2>
                     <span class="card-note">Need restocking</span>
                 </div>
 
+                <!-- Top Category Share -->
                 <div class="summary-card">
                     <p>Top Category Share</p>
-                    <h2>—%</h2>
-                    <span class="card-note">Best-selling category</span>
+                    <h2 id="topCategoryShare">Loading...</h2>
+                    <span class="card-note" id="topCategoryName">
+                        Best-selling category
+                    </span>
                 </div>
 
             </section>
 
-            <!-- Dashboard sections -->
+
+            <!-- ==========================================
+                 DASHBOARD SECTIONS
+            =========================================== -->
+
             <section class="dashboard-grid">
 
-                <!-- Sales chart -->
+                <!-- ======================================
+                     SALES OVERVIEW CHART
+                ======================================= -->
+
                 <div class="panel sales-panel">
 
                     <div class="panel-heading">
+
                         <div>
                             <h2>Sales Overview</h2>
                             <p>Revenue during the last 7 days</p>
                         </div>
 
                         <span class="panel-tag">This week</span>
+
                     </div>
 
                     <div class="chart">
 
-                        <div class="chart-y-labels">
+                        <!-- Dynamic Y-axis labels -->
+                        <div class="chart-y-labels" id="chartYLabels">
+
                             <span>₹5k</span>
                             <span>₹4k</span>
                             <span>₹3k</span>
                             <span>₹2k</span>
                             <span>₹1k</span>
                             <span>₹0</span>
+
                         </div>
 
-                        <div class="chart-bars">
+                        <!-- Dynamic chart bars -->
+                        <div class="chart-bars" id="salesChartBars">
 
-                            <div class="chart-column">
-                                <div class="bar" style="height: 45%;"></div>
-                                <span>Mon</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 70%;"></div>
-                                <span>Tue</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 55%;"></div>
-                                <span>Wed</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 85%;"></div>
-                                <span>Thu</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 60%;"></div>
-                                <span>Fri</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 95%;"></div>
-                                <span>Sat</span>
-                            </div>
-
-                            <div class="chart-column">
-                                <div class="bar" style="height: 75%;"></div>
-                                <span>Sun</span>
-                            </div>
+                            <!--
+                                Daily sales bars will be generated
+                                dynamically using dashboard.js
+                            -->
 
                         </div>
 
@@ -157,40 +151,60 @@
 
                 </div>
 
-                <!-- Low stock -->
+
+                <!-- ======================================
+                     LOW STOCK ITEMS
+                ======================================= -->
+
                 <div class="panel stock-panel">
 
                     <div class="panel-heading">
+
                         <div>
                             <h2>Low Stock Items</h2>
                             <p>Products that need attention</p>
                         </div>
+
                     </div>
 
                     <div class="stock-list">
 
+                        <!--
+                            Low stock products will be connected
+                            to the database in the next step.
+                        -->
+
                         <div class="stock-item">
+
                             <div>
                                 <strong>Milk 1L</strong>
                                 <small>Dairy</small>
                             </div>
+
                             <span class="stock-badge">4 left</span>
+
                         </div>
 
                         <div class="stock-item">
+
                             <div>
                                 <strong>Brown Bread</strong>
                                 <small>Bakery</small>
                             </div>
+
                             <span class="stock-badge">3 left</span>
+
                         </div>
 
                         <div class="stock-item">
+
                             <div>
                                 <strong>Cooking Oil</strong>
                                 <small>Grocery</small>
                             </div>
+
                             <span class="stock-badge">5 left</span>
+
                         </div>
 
                         <a href="#" class="text-link">
@@ -203,10 +217,15 @@
 
             </section>
 
-            <!-- Recent sales -->
+
+            <!-- ==========================================
+                 RECENT SALES
+            =========================================== -->
+
             <section class="panel recent-sales">
 
                 <div class="panel-heading">
+
                     <div>
                         <h2>Recent Sales</h2>
                         <p>Latest transactions from your store</p>
@@ -215,12 +234,15 @@
                     <a href="#" class="text-link">
                         View all sales →
                     </a>
+
                 </div>
 
                 <div class="table-wrapper">
 
                     <table>
+
                         <thead>
+
                             <tr>
                                 <th>Sale ID</th>
                                 <th>Date</th>
@@ -229,9 +251,15 @@
                                 <th>Total</th>
                                 <th>Status</th>
                             </tr>
+
                         </thead>
 
                         <tbody>
+
+                            <!--
+                                Recent sales will be connected
+                                to the database in the next step.
+                            -->
 
                             <tr>
                                 <td>#GL1024</td>
@@ -273,6 +301,7 @@
                             </tr>
 
                         </tbody>
+
                     </table>
 
                 </div>
@@ -283,8 +312,16 @@
 
     </div>
 
+
+    <!-- ==========================================
+         JAVASCRIPT FILES
+    =========================================== -->
+
     <!-- Reusable Profile JavaScript -->
     <script src="{{ url_for('static', filename='js/profile.js') }}" defer></script>
+
+    <!-- Dashboard JavaScript -->
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
 
 </body>
 </html>
