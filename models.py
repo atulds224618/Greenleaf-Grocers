@@ -114,6 +114,7 @@ class Supplier(db.Model):
     def __repr__(self):
         return f'<Supplier {self.supplier_name}>'
 
+
 # =========================================
 # PRODUCT MODEL
 # =========================================
@@ -194,7 +195,6 @@ class Product(db.Model):
 
     def __repr__(self):
         return f'<Product {self.product_name}>'
-
 
 
 # =========================================
@@ -305,9 +305,18 @@ class SaleItem(db.Model):
     # Quantity and pricing
     quantity = db.Column(db.Integer, nullable=False)
 
+    # Selling price at the time of sale
     unit_price = db.Column(
         db.Numeric(10, 2),
         nullable=False
+    )
+
+    # Purchase price at the time of sale
+    # Used for historical COGS calculations
+    purchase_price_at_sale = db.Column(
+        db.Numeric(10, 2),
+        nullable=False,
+        default=0
     )
 
     gst_rate = db.Column(

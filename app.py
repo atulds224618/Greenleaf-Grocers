@@ -368,9 +368,72 @@ def dashboard_data():
 
     total_transactions = len(monthly_sales)
 
+        # =========================================
+    # 1.1 COST OF GOODS SOLD (COGS)
+    # =========================================
+
+    monthly_cogs = Decimal("0")
+
+    cogs_items_count = 0
+    missing_cost_items_count = 0
+
+    for sale in monthly_sales:
+
+        for item in sale.items:
+
+            purchase_price = Decimal(
+                str(item.purchase_price_at_sale or 0)
+            )
+
+            quantity = Decimal(str(item.quantity or 0))
+
+            if purchase_price > 0:
+
+                item_cogs = purchase_price * quantity
+
+                monthly_cogs += item_cogs
+
+                cogs_items_count += 1
+
+            else:
+
+                missing_cost_items_count += 1
+
     average_bill_value = (
         total_revenue / total_transactions
         if total_transactions > 0
+        else Decimal("0")
+    )
+
+    # =========================================
+    # 1.2 ESTIMATED INVENTORY TURNOVER
+    # =========================================
+
+    # Current inventory value at purchase cost
+    products = models.Product.query.filter(
+        models.Product.store_id == store_id,
+        models.Product.status.ilike("active")
+    ).all()
+
+    closing_inventory_value = sum(
+        (
+            Decimal(str(product.stock_quantity or 0)) *
+            Decimal(str(product.purchase_price or 0))
+        )
+        for product in products
+    )
+
+    # Estimate opening stock assuming no restocking
+    # or stock adjustments during the month.
+    opening_inventory_value = closing_inventory_value + monthly_cogs
+
+    average_inventory_value = (
+        opening_inventory_value + closing_inventory_value
+    ) / Decimal("2")
+
+    inventory_turnover = (
+        monthly_cogs / average_inventory_value
+        if average_inventory_value > 0
         else Decimal("0")
     )
 
@@ -541,7 +604,14 @@ def dashboard_data():
             "average_bill_value": round(float(average_bill_value), 2),
             "low_stock_count": low_stock_count,
             "top_category": top_category,
-            "top_category_share": round(float(top_category_share), 2)
+            "top_category_share": round(float(top_category_share), 2),
+            "monthly_cogs": round(float(monthly_cogs), 2),
+            "cogs_items_count": cogs_items_count,
+            "missing_cost_items_count": missing_cost_items_count,
+            "inventory_turnover": round(float(inventory_turnover), 4),
+            "average_inventory_value": round(float(average_inventory_value), 2),
+            "opening_inventory_value": round(float(opening_inventory_value), 2),
+            "closing_inventory_value": round(float(closing_inventory_value), 2)
         },
 
         "sales_overview": sales_overview,
@@ -1797,9 +1867,14 @@ def create_billing_sale():
 
             sale_items_data.append({
 
-                'product': product,
+                'product' : product,
                 'quantity': quantity,
+
                 'unit_price': unit_price,
+
+                # Store purchase price at the time of sale
+                'purchase_price_at_sale': money(product.purchase_price),
+
                 'gst_rate': gst_rate,
                 'item_subtotal': item_subtotal
 
@@ -1916,21 +1991,25 @@ def create_billing_sale():
 
             sale_item = models.SaleItem(
 
-                sale=sale,
-                product=product,
+                    sale=sale,
+                    product=product,
 
-                product_name=product.product_name,
-                sku=product.sku,
+                    product_name=product.product_name,
+                    sku=product.sku,
 
-                quantity=item_data['quantity'],
-                unit_price=item_data['unit_price'],
+                    quantity=item_data['quantity'],
 
-                gst_rate=item_data['gst_rate'],
-                gst_amount=item_data['gst_amount'],
+                    unit_price=item_data['unit_price'],
 
-                line_total=item_data['line_total']
+                    # Historical purchase price snapshot
+                    purchase_price_at_sale=item_data['purchase_price_at_sale'],
 
-            )
+                    gst_rate=item_data['gst_rate'],
+                    gst_amount=item_data['gst_amount'],
+
+                    line_total=item_data['line_total']
+
+                )   
 
             db.session.add(sale_item)
 
