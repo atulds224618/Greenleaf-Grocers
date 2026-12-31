@@ -3636,8 +3636,7 @@ def logout():
         'success'
     )
 
-    return redirect(url_for('login'))
-
+    return redirect(url_for('home'))
 
 # =========================================
 # APPLICATION START
